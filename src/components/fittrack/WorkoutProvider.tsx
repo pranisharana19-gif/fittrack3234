@@ -1,0 +1,62 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
+import { addExercise, validateRoutine, type Exercise, type WorkoutExercise } from '@/lib/exercises';
+import { Alert, Snackbar } from '@mui/material';
+export type Routine = { id: string; name: string; exercises: WorkoutExercise[] };
+type Context = { favourites: Exercise[]; routines: Routine[]; draft: WorkoutExercise[]; setDraft: React.Dispatch<React.SetStateAction<WorkoutExercise[]>>; add: (e: Exercise) => void; toggleFavourite: (e: Exercise) => Promise<void>; save: (name: string, id?: string) => Promise<boolean>; removeRoutine: (id: string) => Promise<void>; ready: boolean; notice: (text: string) => void };
+const WorkoutContext = createContext<Context | null>(null);
+export function WorkoutProvider({ children }: { children: ReactNode }) {
+  const [favourites, setFavourites] = useState<Exercise[]>([]);
+  const [routines, setRoutines] = useState<Routine[]>([]);
+  const [draft, setDraft] = useState<WorkoutExercise[]>([]);
+  const [ready, setReady] = useState(false);
+  const [userId, setUserId] = useState('');
+  const [message, setMessage] = useState('');
+  const [failure, setFailure] = useState('');
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const { data: session } = await supabase.auth.getSession();
+        let user = session.session?.user;
+        if (!user) { const result = await supabase.auth.signInAnonymously(); if (result.error) throw result.error; user = result.data.user ?? undefined; }
+        if (!user) throw new Error('Session unavailable');
+        const [saved, liked] = await Promise.all([supabase.from('workout_routines').select('*').order('created_at', { ascending: false }), supabase.from('favourite_exercises').select('exercise')]);
+        if (saved.error || liked.error) throw saved.error || liked.error;
+        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); setFavourites(liked.data.map(r => r.exercise as unknown as Exercise)); setReady(true); }
+      } catch { if (active) setFailure('Personal saves are unavailable. Check your connection and refresh to try again.'); }
+    }
+    void load();
+    return () => { active = false; };
+  }, []);
+  const add = (exercise: Exercise) => { setDraft(current => addExercise(current, exercise)); setMessage(`${exercise.name} is in your workout.`); };
+  const toggleFavourite = async (exercise: Exercise) => {
+    if (!ready) { setMessage('Wait for personal saves to connect, then try again.'); return; }
+    const exists = favourites.some(e => e.id === exercise.id);
+    const result = exists ? await supabase.from('favourite_exercises').delete().eq('exercise_id', exercise.id).eq('user_id', userId) : await supabase.from('favourite_exercises').insert({ user_id: userId, exercise_id: exercise.id, exercise: exercise as unknown as NonNullable<Json> });
+    if (result.error) { setMessage('Your favourite could not be saved. Try again.'); return; }
+    setFavourites(current => exists ? current.filter(e => e.id !== exercise.id) : [...current, exercise]);
+    setMessage(exists ? 'Removed from favourites.' : 'Added to favourites.');
+  };
+  const save = async (name: string, id?: string) => {
+    const validation = validateRoutine(name, draft);
+    if (validation) { setMessage(validation); return false; }
+    if (!ready) { setMessage('Personal saves are not connected yet.'); return false; }
+    const values = { name: name.trim(), exercises: draft as unknown as NonNullable<Json>, user_id: userId };
+    const result = id ? await supabase.from('workout_routines').update(values).eq('id', id).eq('user_id', userId).select().single() : await supabase.from('workout_routines').insert(values).select().single();
+    if (result.error) { setMessage('Your routine could not be saved. Please try again.'); return false; }
+    const routine = { id: result.data.id, name: result.data.name, exercises: [...draft] };
+    setRoutines(current => [routine, ...current.filter(r => r.id !== routine.id)]); setDraft([]); setMessage('Workout saved. You’re ready to move!'); return true;
+  };
+  const removeRoutine = async (id: string) => {
+    const result = await supabase.from('workout_routines').delete().eq('id', id).eq('user_id', userId);
+    if (result.error) { setMessage('Could not delete the routine. Please try again.'); return; }
+    setRoutines(current => current.filter(r => r.id !== id)); setMessage('Routine deleted.');
+  };
+  return <WorkoutContext.Provider value={{ favourites, routines, draft, setDraft, add, toggleFavourite, save, removeRoutine, ready, notice: setMessage }}>
+    {failure && <Alert severity="warning">{failure}</Alert>}{children}
+    <Snackbar open={Boolean(message)} autoHideDuration={4500} onClose={() => setMessage('')} message={message} />
+  </WorkoutContext.Provider>;
+}
+export function useWorkout() { const context = useContext(WorkoutContext); if (!context) throw new Error('WorkoutProvider is required'); return context; }

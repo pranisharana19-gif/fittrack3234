@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## FitTrack architecture
+- Keep TanStack Start file routes and TypeScript because this project's supported web stack fixes them; document deviations from the assignment.
+- Use Material UI controls and custom semantic-token CSS for FitTrack; do not use the bundled shadcn controls for its interface.
+- Fetch real wger exercise data with React Query route loaders and an explicit useEffect refresh/load-more path; never invent exercise records.
+- Store personal routines and favourites in Lovable Cloud with owner-scoped access and anonymous visitor sessions; browser storage is only used by the managed session helper.
+- Generate offline support with vite-plugin-pwa; one guarded registration wrapper excludes development, preview, and iframe contexts.

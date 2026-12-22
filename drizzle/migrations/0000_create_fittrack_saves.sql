@@ -1,0 +1,11 @@
+CREATE TABLE public.workout_routines (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, name text NOT NULL CHECK (length(trim(name)) > 0), exercises jsonb NOT NULL DEFAULT '[]'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.workout_routines TO authenticated;
+GRANT ALL ON public.workout_routines TO service_role;
+ALTER TABLE public.workout_routines ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own routines" ON public.workout_routines FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE INDEX workout_routines_user_created_idx ON public.workout_routines(user_id, created_at DESC, id);
+CREATE TABLE public.favourite_exercises (user_id uuid NOT NULL, exercise_id integer NOT NULL, exercise jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, exercise_id));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.favourite_exercises TO authenticated;
+GRANT ALL ON public.favourite_exercises TO service_role;
+ALTER TABLE public.favourite_exercises ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own favourites" ON public.favourite_exercises FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));

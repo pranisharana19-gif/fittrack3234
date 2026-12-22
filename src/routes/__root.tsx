@@ -12,6 +12,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { ThemeProvider, CssBaseline } from '@mui/material';
+import { theme } from '@/components/fittrack/theme';
+import { WorkoutProvider } from '@/components/fittrack/WorkoutProvider';
+import { Layout } from '@/components/fittrack/Layout';
 
 function NotFoundComponent() {
   return (
@@ -81,21 +85,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "FitTrack — A Little Stronger, Every Day" },
+      { name: "description", content: "Explore real exercises and build personal workout routines with FitTrack." },
+      { name: "theme-color", content: "#10111c" },
+      { property: "og:title", content: "FitTrack — A Little Stronger, Every Day" },
+      { property: "og:description", content: "Explore real exercises and build personal workout routines with FitTrack." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -123,8 +131,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ThemeProvider theme={theme}><CssBaseline /><WorkoutProvider><Layout><Outlet /></Layout></WorkoutProvider></ThemeProvider>
     </QueryClientProvider>
   );
 }
