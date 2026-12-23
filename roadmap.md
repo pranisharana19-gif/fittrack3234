@@ -1,5 +1,7 @@
 # FitTrack
-- [ ] Build Material UI exercise library, details, favourites, and workout editor with real wger data.
-- [ ] Add private saved routines and favourites.
-- [ ] Configure installation, offline fallback, and explain assignment differences and setup.
-- [ ] Verify screens, saving, validation, and mobile layout.
+- [x] Build Material UI exercise library, details, favourites, and workout editor with real wger data.
+- [x] Add private saved routines and favourites.
+- [x] Configure installation, offline fallback, and explain assignment differences and setup.
+- [x] Verify screens, saving, validation, and mobile layout.
+
+Published-site installation and offline use remain unverified until publication and device testing.
