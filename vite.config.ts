@@ -20,8 +20,8 @@ export default defineConfig({
         navigateFallback: null,
         globPatterns: ['**/*.{js,css,png,svg,woff2}'],
         runtimeCaching: [
-          { urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/~oauth'), handler: 'NetworkFirst' },
-          { urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/.*[.-][a-zA-Z0-9_-]{8,}\.(js|css|woff2)$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'fittrack-hashed-assets' } },
+          { urlPattern: ({ request, url }: { request: Request; url: URL }) => request.mode === 'navigate' && !url.pathname.startsWith('/~oauth'), handler: 'NetworkFirst' },
+          { urlPattern: ({ url }: { url: URL }) => url.origin === self.location.origin && /\/assets\/.*[.-][a-zA-Z0-9_-]{8,}\.(js|css|woff2)$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'fittrack-hashed-assets' } },
         ],
       },
     })],
