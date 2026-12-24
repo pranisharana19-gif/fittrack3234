@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BriefCheckRouteImport } from './routes/brief-check'
 import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as MyWorkoutRouteImport } from './routes/my-workout'
 import { Route as ExerciseIdRouteImport } from './routes/exercise.$id'
@@ -17,6 +18,11 @@ import { Route as ExerciseIdRouteImport } from './routes/exercise.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BriefCheckRoute = BriefCheckRouteImport.update({
+  id: '/brief-check',
+  path: '/brief-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavouritesRoute = FavouritesRouteImport.update({
@@ -37,12 +43,14 @@ const ExerciseIdRoute = ExerciseIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/brief-check': typeof BriefCheckRoute
   '/favourites': typeof FavouritesRoute
   '/my-workout': typeof MyWorkoutRoute
   '/exercise/$id': typeof ExerciseIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/brief-check': typeof BriefCheckRoute
   '/favourites': typeof FavouritesRoute
   '/my-workout': typeof MyWorkoutRoute
   '/exercise/$id': typeof ExerciseIdRoute
@@ -50,20 +58,29 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/brief-check': typeof BriefCheckRoute
   '/favourites': typeof FavouritesRoute
   '/my-workout': typeof MyWorkoutRoute
   '/exercise/$id': typeof ExerciseIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/favourites' | '/my-workout' | '/exercise/$id'
+  fullPaths:
+    '/' | '/brief-check' | '/favourites' | '/my-workout' | '/exercise/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/favourites' | '/my-workout' | '/exercise/$id'
-  id: '__root__' | '/' | '/favourites' | '/my-workout' | '/exercise/$id'
+  to: '/' | '/brief-check' | '/favourites' | '/my-workout' | '/exercise/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/brief-check'
+    | '/favourites'
+    | '/my-workout'
+    | '/exercise/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BriefCheckRoute: typeof BriefCheckRoute
   FavouritesRoute: typeof FavouritesRoute
   MyWorkoutRoute: typeof MyWorkoutRoute
   ExerciseIdRoute: typeof ExerciseIdRoute
@@ -76,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brief-check': {
+      id: '/brief-check'
+      path: '/brief-check'
+      fullPath: '/brief-check'
+      preLoaderRoute: typeof BriefCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favourites': {
@@ -104,6 +128,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BriefCheckRoute: BriefCheckRoute,
   FavouritesRoute: FavouritesRoute,
   MyWorkoutRoute: MyWorkoutRoute,
   ExerciseIdRoute: ExerciseIdRoute,
