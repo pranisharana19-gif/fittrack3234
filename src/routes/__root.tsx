@@ -130,7 +130,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AppearanceProvider><WorkoutProvider><Layout><Outlet /></Layout></WorkoutProvider></AppearanceProvider>
+      <WorkoutProvider><AppearanceProvider><Layout><Outlet /></Layout></AppearanceProvider></WorkoutProvider>
     </QueryClientProvider>
   );
 }

@@ -17,5 +17,6 @@
 - [x] Weights per set with personal bests and their history.
 - [x] Weekly summaries of workouts, sets and goal progress.
 - [x] Choose kg/cm or lb/in for workout weights and body measurements, with a saved private preference.
+- [x] Remember light or dark theme after reopening FitTrack; verify both choices and preserve measurement units.
 
 Published-site installation and offline use remain unverified until publication and device testing.

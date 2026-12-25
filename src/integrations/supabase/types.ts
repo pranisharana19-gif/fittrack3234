@@ -133,17 +133,20 @@ export type Database = {
       }
       user_preferences: {
         Row: {
+          theme_mode: string
           unit_system: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          theme_mode?: string
           unit_system?: string
           updated_at?: string
           user_id?: string
         }
         Update: {
+          theme_mode?: string
           unit_system?: string
           updated_at?: string
           user_id?: string

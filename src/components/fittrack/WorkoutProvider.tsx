@@ -5,7 +5,8 @@ import { addExercise, validateRoutine, type Exercise, type WorkoutExercise } fro
 import { Alert, Snackbar } from '@mui/material';
 import { UNIT_LABELS, type UnitSystem } from '@/lib/units';
 export type Routine = { id: string; name: string; exercises: WorkoutExercise[] };
-type Context = { favourites: Exercise[]; routines: Routine[]; draft: WorkoutExercise[]; setDraft: React.Dispatch<React.SetStateAction<WorkoutExercise[]>>; draftName: string; setDraftName: (name: string) => void; add: (e: Exercise) => void; toggleFavourite: (e: Exercise) => Promise<void>; save: (name: string, id?: string) => Promise<boolean>; removeRoutine: (id: string) => Promise<void>; ready: boolean; units: UnitSystem; unitsBusy: boolean; changeUnits: (units: UnitSystem) => Promise<void>; notice: (text: string) => void };
+export type ThemeMode = 'light' | 'dark';
+type Context = { favourites: Exercise[]; routines: Routine[]; draft: WorkoutExercise[]; setDraft: React.Dispatch<React.SetStateAction<WorkoutExercise[]>>; draftName: string; setDraftName: (name: string) => void; add: (e: Exercise) => void; toggleFavourite: (e: Exercise) => Promise<void>; save: (name: string, id?: string) => Promise<boolean>; removeRoutine: (id: string) => Promise<void>; ready: boolean; units: UnitSystem; unitsBusy: boolean; changeUnits: (units: UnitSystem) => Promise<void>; themeMode: ThemeMode; themeBusy: boolean; changeTheme: (mode: ThemeMode) => Promise<void>; notice: (text: string) => void };
 const WorkoutContext = createContext<Context | null>(null);
 export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [favourites, setFavourites] = useState<Exercise[]>([]);
@@ -16,6 +17,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [units, setUnits] = useState<UnitSystem>('metric');
   const [unitsBusy, setUnitsBusy] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
+  const [themeBusy, setThemeBusy] = useState(false);
   const [userId, setUserId] = useState('');
   const [message, setMessage] = useState('');
   const [failure, setFailure] = useState('');
@@ -27,9 +30,9 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         let user = session.session?.user;
         if (!user) { const result = await supabase.auth.signInAnonymously(); if (result.error) throw result.error; user = result.data.user ?? undefined; }
         if (!user) throw new Error('Session unavailable');
-        const [saved, liked, preferences] = await Promise.all([supabase.from('workout_routines').select('*').order('created_at', { ascending: false }), supabase.from('favourite_exercises').select('exercise'), supabase.from('user_preferences').select('unit_system').maybeSingle()]);
+        const [saved, liked, preferences] = await Promise.all([supabase.from('workout_routines').select('*').order('created_at', { ascending: false }), supabase.from('favourite_exercises').select('exercise'), supabase.from('user_preferences').select('unit_system, theme_mode').maybeSingle()]);
         if (saved.error || liked.error || preferences.error) throw saved.error || liked.error || preferences.error;
-        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); setFavourites(liked.data.map(r => r.exercise as unknown as Exercise)); setUnits(preferences.data?.unit_system === 'imperial' ? 'imperial' : 'metric'); setReady(true); }
+        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); setFavourites(liked.data.map(r => r.exercise as unknown as Exercise)); setUnits(preferences.data?.unit_system === 'imperial' ? 'imperial' : 'metric'); setThemeMode(preferences.data?.theme_mode === 'light' ? 'light' : 'dark'); setReady(true); }
       } catch { if (active) setFailure('Personal saves are unavailable. Check your connection and refresh to try again.'); }
     }
     void load();
@@ -45,13 +48,24 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setMessage(exists ? 'Removed from favourites.' : 'Added to favourites.');
   };
   const changeUnits = async (next: UnitSystem) => {
-    if (next === units || unitsBusy) return;
+    if (next === units || unitsBusy || themeBusy) return;
     if (!ready) { setMessage('Wait for your personal space to connect, then choose units.'); return; }
     setUnitsBusy(true);
-    const { error } = await supabase.from('user_preferences').upsert({ user_id: userId, unit_system: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    const { error } = await supabase.from('user_preferences').upsert({ user_id: userId, unit_system: next, theme_mode: themeMode, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
     setUnitsBusy(false);
     if (error) { setMessage('Your unit choice could not be saved. Please try again.'); return; }
     setUnits(next); setMessage(`Units set to ${UNIT_LABELS[next]}.`);
+  };
+  const changeTheme = async (next: ThemeMode) => {
+    if (next === themeMode || themeBusy || unitsBusy) return;
+    if (!ready) { setMessage('Wait for your personal space to connect, then choose a theme.'); return; }
+    setThemeBusy(true);
+    try {
+      const { error } = await supabase.from('user_preferences').upsert({ user_id: userId, unit_system: units, theme_mode: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (error) throw error;
+      setThemeMode(next);
+    } catch { setMessage('Your theme choice could not be saved. Please try again.'); }
+    finally { setThemeBusy(false); }
   };
   const save = async (name: string, id?: string) => {
     const validation = validateRoutine(name, draft);
@@ -68,7 +82,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     if (result.error) { setMessage('Could not delete the routine. Please try again.'); return; }
     setRoutines(current => current.filter(r => r.id !== id)); setMessage('Routine deleted.');
   };
-  return <WorkoutContext.Provider value={{ favourites, routines, draft, setDraft, draftName, setDraftName, add, toggleFavourite, save, removeRoutine, ready, units, unitsBusy, changeUnits, notice: setMessage }}>
+  return <WorkoutContext.Provider value={{ favourites, routines, draft, setDraft, draftName, setDraftName, add, toggleFavourite, save, removeRoutine, ready, units, unitsBusy, changeUnits, themeMode, themeBusy, changeTheme, notice: setMessage }}>
     {failure && <Alert severity="warning">{failure}</Alert>}{children}
     <Snackbar open={Boolean(message)} autoHideDuration={4500} onClose={() => setMessage('')} message={message} />
   </WorkoutContext.Provider>;

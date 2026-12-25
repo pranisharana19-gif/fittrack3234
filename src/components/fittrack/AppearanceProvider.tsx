@@ -1,14 +1,15 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { createFitTrackTheme } from './theme';
+import { useWorkout } from './WorkoutProvider';
 
 type Mode = 'light' | 'dark';
-const AppearanceContext = createContext<{ mode: Mode; toggleTheme: () => void } | null>(null);
+const AppearanceContext = createContext<{ mode: Mode; toggleTheme: () => void; themeDisabled: boolean } | null>(null);
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<Mode>('dark');
+  const { themeMode: mode, changeTheme, ready, themeBusy, unitsBusy } = useWorkout();
   const theme = useMemo(() => createFitTrackTheme(mode), [mode]);
-  return <AppearanceContext.Provider value={{ mode, toggleTheme: () => setMode(current => current === 'dark' ? 'light' : 'dark') }}>
+  return <AppearanceContext.Provider value={{ mode, toggleTheme: () => { void changeTheme(mode === 'dark' ? 'light' : 'dark'); }, themeDisabled: !ready || themeBusy || unitsBusy }}>
     <ThemeProvider theme={theme}><CssBaseline /><div className="appearance-root" data-theme={mode}>{children}</div></ThemeProvider>
   </AppearanceContext.Provider>;
 }
