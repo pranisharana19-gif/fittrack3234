@@ -21,3 +21,5 @@
 - [x] Verify every page at phone size in Chrome (390 px and 360 px): no sideways scrolling, bottom bar clear of content, More menu working, light theme applied.
 
 Published-site installation and offline use remain unverified until publication and device testing.
+
+- [x] Add 29 reviewed exercise-specific photos and clearly label unavailable images; verify library, detail screens, and broken-image handling.

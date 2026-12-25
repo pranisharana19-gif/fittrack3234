@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Chip, CircularProgress, MenuItem, TextField, InputAdornment } from '@mui/material';
 import { Search, SlidersHorizontal, ArrowRight, Dumbbell, Heart, Layers, Sparkles, ArrowUpRight, X } from 'lucide-react';
 import { API_URL, exercisesQuery, fetchExercises, filterExercises } from '@/lib/exercises';
+import { exerciseImage } from '@/lib/exercise-images';
 import { pageHead } from '@/lib/metadata';
 import { ExerciseCard } from '@/components/fittrack/ExerciseCard';
 import { PageIntro } from '@/components/fittrack/Layout';
@@ -43,7 +44,7 @@ function Library() {
     void loadMore(); return () => { active = false; };
   }, [request, queryClient]);
   const groups = ['All muscles', ...Array.from(new Set(data.exercises.map(e => e.group))).sort()];
-  const filtered = filterExercises(data.exercises, q, muscle).sort((a, b) => sort === 'az' ? a.name.localeCompare(b.name) : Number(Boolean(b.image)) - Number(Boolean(a.image)) || a.id - b.id);
+  const filtered = filterExercises(data.exercises, q, muscle).sort((a, b) => sort === 'az' ? a.name.localeCompare(b.name) : Number(Boolean(exerciseImage(b))) - Number(Boolean(exerciseImage(a))) || a.id - b.id);
   const update = (values: { q?: string; muscle?: string; sort?: string }) => { setVisibleCount(12); void navigate({ to: '.', search: old => ({ ...old, ...values }), replace: true }); };
   return <>
     <PageIntro eyebrow="A GOOD DAY TO GET STRONGER" title="Let's get moving!" description="Find your next favourite exercise. Build a workout that’s yours."><Chip className="intro-chip" icon={<Sparkles size={15} />} label="Your journey, your pace" /></PageIntro>
