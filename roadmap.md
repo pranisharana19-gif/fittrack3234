@@ -18,5 +18,6 @@
 - [x] Weekly summaries of workouts, sets and goal progress.
 - [x] Choose kg/cm or lb/in for workout weights and body measurements, with a saved private preference.
 - [x] Remember light or dark theme after reopening FitTrack; verify both choices and preserve measurement units.
+- [x] Verify every page at phone size in Chrome (390 px and 360 px): no sideways scrolling, bottom bar clear of content, More menu working, light theme applied.
 
 Published-site installation and offline use remain unverified until publication and device testing.
