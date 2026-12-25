@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogTitle, IconButton } from '@mui/material';
 import { CalendarCheck, Dumbbell, Flame, Trash2, Trophy } from 'lucide-react';
@@ -12,7 +12,8 @@ import { PersonalBests } from '@/components/fittrack/PersonalBests';
 import { ExerciseProgress } from '@/components/fittrack/ExerciseProgress';
 import { SessionNotes } from '@/components/fittrack/SessionNotes';
 import { z } from 'zod';
-import { currentStreak, deleteSession, fetchActivity, fetchSessions, PAGE_SIZE, topWeight, weekSummary } from '@/lib/progress';
+import { currentStreak, deleteSession, fetchActivity, fetchSessions, PAGE_SIZE, topWeight, weekSummary, type Session } from '@/lib/progress';
+import { HISTORY_KEY, readLocalList, writeLocalList } from '@/lib/local-store';
 import { formatWeight } from '@/lib/units';
 export const Route = createFileRoute('/progress')({ validateSearch: z.object({ exercise: z.string().optional() }), head: () => pageHead('Your Progress — FitTrack', 'See exercise weight charts, workout history, weekly summaries, personal bests, and your current streak.'), component: Progress });
 function Progress() {
@@ -26,6 +27,14 @@ function Progress() {
   const history = useInfiniteQuery({ queryKey: ['progress', 'history'], queryFn: ({ pageParam }) => fetchSessions(pageParam), initialPageParam: 0, getNextPageParam: last => last.sessions.length === PAGE_SIZE ? last.offset + last.sessions.length : undefined, enabled: ready });
   const sessions = history.data?.pages.flatMap(p => p.sessions) ?? [];
   const total = history.data?.pages[0]?.total ?? 0;
+  // A copy of the loaded history lives in localStorage, so it is still readable after a reload without a connection.
+  const [savedCopy, setSavedCopy] = useState<Session[]>([]);
+  useEffect(() => { setSavedCopy(readLocalList<Session>(HISTORY_KEY)); }, []);
+  useEffect(() => {
+    if (!history.data) return;
+    const loaded = history.data.pages.flatMap(p => p.sessions);
+    writeLocalList(HISTORY_KEY, loaded); setSavedCopy(loaded);
+  }, [history.data]);
   const today = new Date();
   const week = weekSummary(activity.data ?? [], today);
   const streak = currentStreak((activity.data ?? []).map(a => new Date(a.completedAt)), today);
@@ -48,6 +57,8 @@ function Progress() {
           : <div className="empty-state panel"><Trophy size={32} /><h3>No workouts logged yet</h3><p>Start a saved routine from My workout and finish it to see it here.</p><Button component={Link} to="/my-workout" variant="contained">Go to my workout</Button></div>}
         {history.hasNextPage && <div className="history-more"><Button variant="outlined" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? 'Loading…' : 'Show older workouts'}</Button></div>}
       </section></>}
+    {(failed || loading) && savedCopy.length > 0 && <section><div className="section-heading"><div><h2>Workout history<span className="section-count">{savedCopy.length}</span></h2><p>Copy saved on this device. Reconnect to edit notes or remove workouts.</p></div></div>
+      <ol className="history-list">{savedCopy.map(s => <li className="panel history-card" key={s.id}><div className="history-head"><div><h3>{s.routineName}</h3><p>{new Date(s.completedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {s.totalSets} sets</p></div></div><ul>{s.exercises.map((e, index) => { const top = topWeight(e); return <li key={index}>{e.name}<span>{e.sets} × {e.reps}{top === null ? '' : ` · ${formatWeight(top, units)}`}</span></li>; })}</ul>{s.notes && <div className="history-notes"><h4>Workout note</h4><p>{s.notes}</p></div>}</li>)}</ol></section>}
     <Dialog open={Boolean(deleteId)} onClose={() => setDeleteId('')}><DialogTitle>Remove this workout from your log?</DialogTitle><DialogActions><Button onClick={() => setDeleteId('')}>Keep it</Button><Button color="error" onClick={() => void remove()}>Remove workout</Button></DialogActions></Dialog>
   </>;
 }

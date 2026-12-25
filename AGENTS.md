@@ -33,6 +33,6 @@ use the editor.
 - Keep TanStack Start file routes and TypeScript because this project's supported web stack fixes them; document deviations from the assignment.
 - Use Material UI controls and custom semantic-token CSS for FitTrack; do not use the bundled shadcn controls for its interface.
 - Fetch real wger exercise data with React Query route loaders and an explicit useEffect refresh/load-more path; never invent exercise records.
-- Store personal routines and favourites in Lovable Cloud with owner-scoped access and anonymous visitor sessions; browser storage is only used by the managed session helper.
+- Store personal data in Lovable Cloud with owner-scoped access and anonymous visitor sessions; favourites and workout history are also copied to localStorage through src/lib/local-store.ts because the assignment brief asks for it, and Cloud wins whenever it answers.
 - Call AI only through @lovable.dev/ai-gateway in session-protected server functions (src/lib/*.functions.ts + *.server.ts), so the workspace key stays on the server and anonymous callers cannot spend it.
 - Generate offline support with vite-plugin-pwa; one guarded registration wrapper excludes development, preview, and iframe contexts.

@@ -4,7 +4,7 @@ A mobile-first fitness tracker with a real wger exercise library, exercise detai
 
 ## Important assignment differences
 
-This is the installable website option selected in the conversation, not a native iPhone/Android app. Lovable's fixed web stack uses **TanStack Start + TanStack Router** on **Vite**, so this project does **not** use React Router DOM. Source files use **TypeScript/TSX** rather than plain JavaScript. Persistent routines and favourites use **Lovable Cloud**, not localStorage. These differences mean it does not satisfy those three exact technical requirements in the original college brief. Do not present it as exact compliance.
+This is the installable website option selected in the conversation, not a native iPhone/Android app. Lovable's fixed web stack uses **TanStack Start + TanStack Router** on **Vite**, so this project does **not** use React Router DOM. Source files use **TypeScript/TSX** rather than plain JavaScript. Favourites and workout history are saved in **localStorage** (`src/lib/local-store.ts`, keys `fittrack.favourites` and `fittrack.history`) so they survive a page reload, and are also kept in **Lovable Cloud**, which stays the main save for routines and everything else. The router and TypeScript differences mean it does not satisfy those two exact technical requirements in the original college brief. Do not present it as exact compliance.
 
 ## Run locally
 

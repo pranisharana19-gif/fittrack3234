@@ -4,6 +4,7 @@ import type { Json } from '@/integrations/supabase/types';
 import { addExercise, validateRoutine, type Exercise, type WorkoutExercise } from '@/lib/exercises';
 import { Alert, Snackbar } from '@mui/material';
 import { UNIT_LABELS, type UnitSystem } from '@/lib/units';
+import { FAVOURITES_KEY, readLocalList, writeLocalList } from '@/lib/local-store';
 export type Routine = { id: string; name: string; exercises: WorkoutExercise[] };
 export type ThemeMode = 'light' | 'dark';
 type Context = { favourites: Exercise[]; routines: Routine[]; draft: WorkoutExercise[]; setDraft: React.Dispatch<React.SetStateAction<WorkoutExercise[]>>; draftName: string; setDraftName: (name: string) => void; add: (e: Exercise) => void; toggleFavourite: (e: Exercise) => Promise<void>; save: (name: string, id?: string) => Promise<boolean>; removeRoutine: (id: string) => Promise<void>; ready: boolean; units: UnitSystem; unitsBusy: boolean; changeUnits: (units: UnitSystem) => Promise<void>; themeMode: ThemeMode; themeBusy: boolean; changeTheme: (mode: ThemeMode) => Promise<void>; notice: (text: string) => void };
@@ -24,6 +25,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [failure, setFailure] = useState('');
   useEffect(() => {
     let active = true;
+    // Show the favourites kept in localStorage straight away; the Cloud answer below replaces them.
+    setFavourites(readLocalList<Exercise>(FAVOURITES_KEY));
     async function load() {
       try {
         const { data: session } = await supabase.auth.getSession();
@@ -32,7 +35,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         if (!user) throw new Error('Session unavailable');
         const [saved, liked, preferences] = await Promise.all([supabase.from('workout_routines').select('*').order('created_at', { ascending: false }), supabase.from('favourite_exercises').select('exercise'), supabase.from('user_preferences').select('unit_system, theme_mode').maybeSingle()]);
         if (saved.error || liked.error || preferences.error) throw saved.error || liked.error || preferences.error;
-        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); setFavourites(liked.data.map(r => r.exercise as unknown as Exercise)); setUnits(preferences.data?.unit_system === 'imperial' ? 'imperial' : 'metric'); setThemeMode(preferences.data?.theme_mode === 'light' ? 'light' : 'dark'); setReady(true); }
+        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); const cloudFavourites = liked.data.map(r => r.exercise as unknown as Exercise); setFavourites(cloudFavourites); writeLocalList(FAVOURITES_KEY, cloudFavourites); setUnits(preferences.data?.unit_system === 'imperial' ? 'imperial' : 'metric'); setThemeMode(preferences.data?.theme_mode === 'light' ? 'light' : 'dark'); setReady(true); }
       } catch { if (active) setFailure('Personal saves are unavailable. Check your connection and refresh to try again.'); }
     }
     void load();
@@ -44,7 +47,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     const exists = favourites.some(e => e.id === exercise.id);
     const result = exists ? await supabase.from('favourite_exercises').delete().eq('exercise_id', exercise.id).eq('user_id', userId) : await supabase.from('favourite_exercises').insert({ user_id: userId, exercise_id: exercise.id, exercise: exercise as unknown as NonNullable<Json> });
     if (result.error) { setMessage('Your favourite could not be saved. Try again.'); return; }
-    setFavourites(current => exists ? current.filter(e => e.id !== exercise.id) : [...current, exercise]);
+    const next = exists ? favourites.filter(e => e.id !== exercise.id) : [...favourites, exercise];
+    setFavourites(next); writeLocalList(FAVOURITES_KEY, next);
     setMessage(exists ? 'Removed from favourites.' : 'Added to favourites.');
   };
   const changeUnits = async (next: UnitSystem) => {
