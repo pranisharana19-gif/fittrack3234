@@ -7,8 +7,10 @@ import { pageHead } from '@/lib/metadata';
 import { PageIntro } from '@/components/fittrack/Layout';
 import { useWorkout } from '@/components/fittrack/WorkoutProvider';
 import { GoalPanel } from '@/components/fittrack/GoalPanel';
-import { currentStreak, deleteSession, fetchActivity, fetchSessions, PAGE_SIZE, weekSummary } from '@/lib/progress';
-export const Route = createFileRoute('/progress')({ head: () => pageHead('Your Progress — FitTrack', 'See your workout history, how many workouts you completed this week, and your current streak.'), component: Progress });
+import { WeeklySummary } from '@/components/fittrack/WeeklySummary';
+import { PersonalBests } from '@/components/fittrack/PersonalBests';
+import { currentStreak, deleteSession, fetchActivity, fetchSessions, formatKg, PAGE_SIZE, topWeight, weekSummary } from '@/lib/progress';
+export const Route = createFileRoute('/progress')({ head: () => pageHead('Your Progress — FitTrack', 'See your workout history, weekly summaries, personal bests for every exercise, and your current streak.'), component: Progress });
 function Progress() {
   const { ready, notice } = useWorkout();
   const queryClient = useQueryClient();
@@ -32,8 +34,10 @@ function Progress() {
     {failed ? <Alert severity="error" action={<Button color="inherit" onClick={() => { void activity.refetch(); void history.refetch(); }}>Try again</Button>}>Your workout log could not be loaded. Check your connection and try again.</Alert> : loading ? <div className="loading-state"><CircularProgress /><p>Loading your workout log…</p></div> : <>
       <div className="stats-grid"><div className="stat-card"><span className="stat-icon"><CalendarCheck size={21} /></span><div><strong>{week.workouts}<span>Workouts this week</span></strong><p>{week.sets} sets since Monday</p></div></div><div className="stat-card"><span className="stat-icon rose"><Flame size={21} /></span><div><strong>{streak}<span>Day streak</span></strong><p>Days in a row with a workout</p></div></div><div className="stat-card"><span className="stat-icon"><Trophy size={21} /></span><div><strong>{total}<span>Workouts logged</span></strong><p>Since you started</p></div></div></div>
       <GoalPanel workoutsThisWeek={week.workouts} totalWorkouts={total} />
+      <WeeklySummary />
+      <PersonalBests />
       <section><div className="section-heading"><div><h2>Workout history<span className="section-count">{total}</span></h2><p>Newest first.</p></div></div>
-        {sessions.length ? <ol className="history-list">{sessions.map(s => <li className="panel history-card" key={s.id}><div className="history-head"><div><h3>{s.routineName}</h3><p>{new Date(s.completedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {new Date(s.completedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · {s.totalSets} sets</p></div><IconButton aria-label={`Remove ${s.routineName} from your log`} onClick={() => setDeleteId(s.id)}><Trash2 size={17} /></IconButton></div><ul>{s.exercises.map((e, index) => <li key={index}>{e.name}<span>{e.sets} × {e.reps}</span></li>)}</ul></li>)}</ol>
+        {sessions.length ? <ol className="history-list">{sessions.map(s => <li className="panel history-card" key={s.id}><div className="history-head"><div><h3>{s.routineName}</h3><p>{new Date(s.completedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {new Date(s.completedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · {s.totalSets} sets</p></div><IconButton aria-label={`Remove ${s.routineName} from your log`} onClick={() => setDeleteId(s.id)}><Trash2 size={17} /></IconButton></div><ul>{s.exercises.map((e, index) => { const top = topWeight(e); return <li key={index}>{e.name}<span>{e.sets} × {e.reps}{top === null ? '' : ` · ${formatKg(top)}`}</span></li>; })}</ul></li>)}</ol>
           : <div className="empty-state panel"><Trophy size={32} /><h3>No workouts logged yet</h3><p>Start a saved routine from My workout and finish it to see it here.</p><Button component={Link} to="/my-workout" variant="contained">Go to my workout</Button></div>}
         {history.hasNextPage && <div className="history-more"><Button variant="outlined" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? 'Loading…' : 'Show older workouts'}</Button></div>}
       </section></>}

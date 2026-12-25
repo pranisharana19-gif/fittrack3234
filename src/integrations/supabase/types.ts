@@ -177,10 +177,42 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      exercise_lifts: {
+        Row: {
+          completed_at: string | null
+          exercise_name: string | null
+          muscle_group: string | null
+          reps: number | null
+          session_id: string | null
+          top_kg: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      personal_bests: {
+        Row: {
+          achieved_at: string | null
+          best_kg: number | null
+          best_reps: number | null
+          exercise_name: string | null
+          last_at: string | null
+          last_kg: number | null
+          muscle_group: string | null
+          sessions: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      weekly_workout_summary: {
+        Args: { tz: string; week_count?: number }
+        Returns: {
+          sets: number
+          week_start: string
+          workouts: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

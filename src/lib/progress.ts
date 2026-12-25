@@ -2,7 +2,13 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import type { WorkoutExercise } from '@/lib/exercises';
 
-export type LoggedExercise = { name: string; group: string; sets: number; reps: number };
+/** weights holds the kg used in each completed set; null means no weight was entered for that set. */
+export type LoggedExercise = { name: string; group: string; sets: number; reps: number; weights?: (number | null)[] };
+export type Best = { name: string; group: string; bestKg: number; bestReps: number | null; achievedAt: string; lastKg: number; sessions: number };
+export type Lift = { date: string; kg: number };
+export type WeekRow = { weekStart: string; workouts: number; sets: number };
+export const MAX_WEIGHT = 1000;
+export const WEEKS_SHOWN = 8;
 export type Session = { id: string; routineName: string; exercises: LoggedExercise[]; totalSets: number; completedAt: string };
 export type Activity = { completedAt: string; totalSets: number };
 export const REST_CHOICES = [30, 60, 90, 120];
@@ -35,9 +41,58 @@ export function weekSummary(activity: Activity[], today: Date) {
   return { workouts: thisWeek.length, sets: thisWeek.reduce((total, a) => total + a.totalSets, 0) };
 }
 /** Only the sets that were really completed are logged, never more than the routine planned. */
-export function completedExercises(planned: WorkoutExercise[], done: Record<number, number>): LoggedExercise[] {
-  return planned.map(p => ({ name: p.exercise.name, group: p.exercise.group, sets: Math.min(Math.max(done[p.exercise.id] ?? 0, 0), p.sets), reps: p.reps })).filter(e => e.sets > 0);
+export function completedExercises(planned: WorkoutExercise[], done: Record<number, number>, weights: Record<number, (number | null)[]> = {}): LoggedExercise[] {
+  return planned.map(p => {
+    const sets = Math.min(Math.max(done[p.exercise.id] ?? 0, 0), p.sets);
+    const logged: LoggedExercise = { name: p.exercise.name, group: p.exercise.group, sets, reps: p.reps };
+    // One weight per completed set. Exercises done without any weight keep no weights list.
+    const used = Array.from({ length: sets }, (_, i) => weights[p.exercise.id]?.[i] ?? null);
+    if (used.some(kg => kg !== null)) logged.weights = used;
+    return logged;
+  }).filter(e => e.sets > 0);
 }
+/** Reads the weight box. Blank means "no weight"; otherwise 0.01 to 1000 kg with up to two decimals. */
+export function readWeight(text: string): { kg: number | null } | { error: string } {
+  const clean = text.trim().replace(',', '.');
+  if (!clean) return { kg: null };
+  const kg = Number(clean);
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(clean) || kg <= 0 || kg > MAX_WEIGHT) return { error: `Enter a weight from 0.01 to ${MAX_WEIGHT} kg, or leave it blank.` };
+  return { kg };
+}
+/** The heaviest weight used in one logged exercise, or null when no weight was entered. */
+export function topWeight(exercise: LoggedExercise) {
+  const used = (exercise.weights ?? []).filter((kg): kg is number => kg !== null && kg > 0);
+  return used.length ? Math.max(...used) : null;
+}
+/** The exercises in a finished workout whose heaviest weight beats the best one so far. */
+export function newRecords(logged: LoggedExercise[], bests: Best[]) {
+  return logged.flatMap(e => {
+    const kg = topWeight(e);
+    const best = bests.find(b => b.name === e.name)?.bestKg ?? 0;
+    return kg !== null && kg > best ? [{ name: e.name, kg }] : [];
+  });
+}
+/** From lifts in date order (oldest first), keeps each one that set a new personal best, with its gain. */
+export function recordHistory(lifts: Lift[]) {
+  let best = 0;
+  return lifts.flatMap(lift => {
+    if (lift.kg <= best) return [];
+    const record = { ...lift, gain: best ? Math.round((lift.kg - best) * 100) / 100 : null };
+    best = lift.kg;
+    return [record];
+  });
+}
+/** One point per day (the heaviest lift that day), oldest first, for the chart. */
+export function dailyBest(lifts: Lift[]) {
+  const days = new Map<string, number>();
+  for (const lift of lifts) days.set(lift.date, Math.max(days.get(lift.date) ?? 0, lift.kg));
+  return [...days].map(([date, kg]) => ({ date, kg })).sort((a, b) => a.date.localeCompare(b.date));
+}
+/** Adds to each week (newest first) how many more or fewer workouts it had than the week before it. */
+export function weekChanges(weeks: WeekRow[]) {
+  return weeks.map((week, index) => { const before = weeks[index + 1]; return { ...week, change: before ? week.workouts - before.workouts : null }; });
+}
+export function formatKg(kg: number) { return `${Math.round(kg * 100) / 100} kg`; }
 export function restRemaining(endsAt: number, now: number) { return Math.max(0, Math.ceil((endsAt - now) / 1000)); }
 export function formatClock(seconds: number) { return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
 
@@ -66,4 +121,22 @@ export async function fetchActivity(): Promise<Activity[]> {
   const { data, error } = await supabase.from('workout_sessions').select('completed_at, total_sets').gte('completed_at', since.toISOString()).order('completed_at', { ascending: false }).order('id').limit(1000);
   if (error) throw error;
   return data.map(r => ({ completedAt: r.completed_at, totalSets: r.total_sets }));
+}
+/** Best and latest weight for every exercise that has a weight logged, most recently trained first. */
+export async function fetchBests(): Promise<Best[]> {
+  const { data, error } = await supabase.from('personal_bests').select('exercise_name, muscle_group, best_kg, best_reps, achieved_at, last_kg, sessions').order('last_at', { ascending: false }).order('exercise_name').limit(200);
+  if (error) throw error;
+  return data.flatMap(r => r.exercise_name && r.best_kg !== null && r.achieved_at ? [{ name: r.exercise_name, group: r.muscle_group ?? '', bestKg: r.best_kg, bestReps: r.best_reps, achievedAt: r.achieved_at, lastKg: r.last_kg ?? r.best_kg, sessions: r.sessions ?? 1 }] : []);
+}
+/** The heaviest weight of one exercise in each of its last 100 workouts, oldest first. */
+export async function fetchLifts(name: string): Promise<Lift[]> {
+  const { data, error } = await supabase.from('exercise_lifts').select('completed_at, top_kg').eq('exercise_name', name).order('completed_at', { ascending: false }).order('session_id').limit(100);
+  if (error) throw error;
+  return data.flatMap(r => r.completed_at && r.top_kg !== null ? [{ date: dayKey(new Date(r.completed_at)), kg: r.top_kg }] : []).reverse();
+}
+/** Workouts and sets for each of the last weeks (Monday to Sunday in the visitor's time zone), newest first. */
+export async function fetchWeeks(): Promise<WeekRow[]> {
+  const { data, error } = await supabase.rpc('weekly_workout_summary', { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, week_count: WEEKS_SHOWN });
+  if (error) throw error;
+  return data.map(r => ({ weekStart: r.week_start, workouts: r.workouts, sets: r.sets }));
 }

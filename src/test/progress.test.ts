@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { completedExercises, currentStreak, formatClock, restRemaining, weekSummary } from '@/lib/progress';
+import { completedExercises, currentStreak, dailyBest, formatClock, newRecords, readWeight, recordHistory, restRemaining, topWeight, weekChanges, type Best } from '@/lib/progress';
+import { weekSummary } from '@/lib/progress';
 import type { Exercise } from '@/lib/exercises';
 const exercise: Exercise = { id: 1, name: 'Test press', group: 'Chest', muscles: [], equipment: [], image: '', description: '', license: '', licenseUrl: '', author: '' };
 const day = (d: number, h = 12) => new Date(2026, 11, d, h);
@@ -17,4 +18,28 @@ describe('FitTrack progress rules', () => {
   expect(completedExercises(planned, { 1: 2, 2: 9 })).toEqual([{ name: 'Test press', group: 'Chest', sets: 2, reps: 12 }, { name: 'Test curl', group: 'Arms', sets: 4, reps: 10 }]);
  });
  it('counts the rest down to zero and shows it as minutes and seconds', () => { expect(restRemaining(90_000, 0)).toBe(90); expect(restRemaining(90_000, 89_100)).toBe(1); expect(restRemaining(90_000, 95_000)).toBe(0); expect(formatClock(90)).toBe('1:30'); expect(formatClock(5)).toBe('0:05'); });
+ it('logs the weight of each completed set and leaves weights out when none was entered', () => {
+  const planned = [{ exercise, sets: 3, reps: 12 }, { exercise: { ...exercise, id: 2, name: 'Test curl', group: 'Arms' }, sets: 2, reps: 10 }];
+  expect(completedExercises(planned, { 1: 2, 2: 2 }, { 1: [40, null, 60], 2: [null, null] })).toEqual([{ name: 'Test press', group: 'Chest', sets: 2, reps: 12, weights: [40, null] }, { name: 'Test curl', group: 'Arms', sets: 2, reps: 10 }]);
+ });
+ it('accepts a blank weight or 0.01 to 1000 kg with up to two decimals', () => {
+  expect(readWeight('')).toEqual({ kg: null }); expect(readWeight(' 42,5 ')).toEqual({ kg: 42.5 }); expect(readWeight('1000')).toEqual({ kg: 1000 }); expect(readWeight('1.25')).toEqual({ kg: 1.25 });
+  for (const bad of ['0', '-5', '1000.5', '12.345', 'heavy']) expect(readWeight(bad)).toHaveProperty('error');
+ });
+ it('finds the heaviest set and which exercises beat their personal best', () => {
+  const best = (name: string, bestKg: number): Best => ({ name, group: 'Chest', bestKg, bestReps: 12, achievedAt: day(1).toISOString(), lastKg: bestKg, sessions: 1 });
+  const logged = [{ name: 'Press', group: 'Chest', sets: 3, reps: 12, weights: [40, 45, null] }, { name: 'Curl', group: 'Arms', sets: 1, reps: 10, weights: [12] }, { name: 'Row', group: 'Back', sets: 1, reps: 10, weights: [30] }, { name: 'Plank', group: 'Abs', sets: 1, reps: 1 }];
+  expect(topWeight(logged[0]!)).toBe(45); expect(topWeight(logged[3]!)).toBeNull();
+  // Press beats 42.5, Curl only equals its best, Row has no earlier best so its first weight is a record.
+  expect(newRecords(logged, [best('Press', 42.5), best('Curl', 12)])).toEqual([{ name: 'Press', kg: 45 }, { name: 'Row', kg: 30 }]);
+ });
+ it('keeps only the lifts that set a new personal best, with the gain', () => {
+  const lifts = dailyBest([{ date: '2026-12-01', kg: 40 }, { date: '2026-12-01', kg: 42.5 }, { date: '2026-12-08', kg: 42.5 }, { date: '2026-12-15', kg: 40 }, { date: '2026-12-22', kg: 47.5 }]);
+  expect(lifts).toHaveLength(4);
+  expect(recordHistory(lifts)).toEqual([{ date: '2026-12-01', kg: 42.5, gain: null }, { date: '2026-12-22', kg: 47.5, gain: 5 }]);
+ });
+ it('compares each week with the week before it', () => {
+  const weeks = [{ weekStart: '2026-12-21', workouts: 3, sets: 30 }, { weekStart: '2026-12-14', workouts: 4, sets: 41 }, { weekStart: '2026-12-07', workouts: 4, sets: 38 }];
+  expect(weekChanges(weeks).map(w => w.change)).toEqual([-1, 0, null]);
+ });
 });

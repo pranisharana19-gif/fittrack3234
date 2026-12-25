@@ -14,5 +14,7 @@
 - [x] Weekly goal and milestones on Progress.
 - [x] Body measurement tracker with trend chart.
 - [x] AI routine suggestions from real exercises.
+- [x] Weights per set with personal bests and their history.
+- [x] Weekly summaries of workouts, sets and goal progress.
 
 Published-site installation and offline use remain unverified until publication and device testing.

@@ -29,6 +29,13 @@
       "when": 1798170029295,
       "tag": "0003_add_planner_goals_body_measurements",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798171289762,
+      "tag": "0004_add_performance_views_and_weekly_summary",
+      "breakpoints": true
     }
   ]
 }
