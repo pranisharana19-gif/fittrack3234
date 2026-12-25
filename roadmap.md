@@ -25,3 +25,5 @@ Published-site installation and offline use remain unverified until publication 
 - [x] Add 29 reviewed exercise-specific photos and clearly label unavailable images; verify library, detail screens, and broken-image handling.
 
 - [x] Review all 29 supplemental photo matches against instructions; exclude five different or ambiguous variations and verify library/detail labels.
+
+- [x] Add and verify a short, hideable student guide for finding exercises, saving a routine, and starting a workout.
