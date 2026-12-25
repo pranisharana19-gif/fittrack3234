@@ -43,7 +43,8 @@
 
 /* Appearance is scoped to the shared shell so navigation keeps the selected theme. */
 .appearance-root { --hero-foreground: #f3f2fa; --hero-muted: #d3cedf; min-height: 100vh; background: var(--background); color: var(--foreground); color-scheme: dark; }
-.appearance-root[data-theme="light"] {
+/* Popups and menus open outside the shell, so the page root carries the same light palette. */
+:root[data-theme="light"], .appearance-root[data-theme="light"] {
   color-scheme: light;
   --background: #f6f5fb; --foreground: #242136; --card: #ffffff; --sidebar: #fcfbff;
   --primary: #7042c8; --primary-soft: #7042c814; --muted-foreground: #625c75;
