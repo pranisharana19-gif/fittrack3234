@@ -40,3 +40,18 @@
 .suggestion-name { font-size: 22px; font-weight: 500; } .suggestion-summary { font-size: 13px; line-height: 1.7; color: var(--muted-foreground); margin-top: 8px; } .suggestion-list { list-style: none; margin: 18px 0; padding: 0; } .suggestion-list li { display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 12px; padding: 14px 0; border-top: 1px solid var(--border); align-items: start; } .suggestion-list li > div { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; overflow-wrap: anywhere; } .suggestion-list li > div > a:hover { color: var(--primary); } .suggestion-list li > div > span { font-size: 10px; color: var(--muted-foreground); } .suggestion-list li > div > p { font-size: 12px; line-height: 1.6; color: var(--muted-foreground); margin-top: 3px; } .suggestion-list li > strong { color: var(--primary); font: 600 15px var(--font-heading); white-space: nowrap; } .suggestion-note { display: block; color: var(--subtle); font-size: 11px; margin-bottom: 12px; }
 @media(max-width: 1000px) { .goal-grid { grid-template-columns: 1fr; } }
 @media(max-width: 560px) { .goal-grid { margin-bottom: 28px; } .milestone-list { grid-template-columns: repeat(3, minmax(0,1fr)); } .upcoming-list > li { grid-template-columns: 1fr; gap: 10px; } .week-grid { grid-template-columns: 1fr; } .measure-history > li { padding: 14px 16px; } .choice-chip.MuiChip-root { font-size: 11px; height: 32px; } }
+
+/* Appearance is scoped to the shared shell so navigation keeps the selected theme. */
+.appearance-root { --hero-foreground: #f3f2fa; --hero-muted: #d3cedf; min-height: 100vh; background: var(--background); color: var(--foreground); color-scheme: dark; }
+.appearance-root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f6f5fb; --foreground: #242136; --card: #ffffff; --sidebar: #fcfbff;
+  --primary: #7042c8; --primary-soft: #7042c814; --muted-foreground: #625c75;
+  --subtle: #736c83; --border: #ded9e9; --accent: #eee8f8;
+  --success: #16745b; --rose: #b32d75;
+}
+.theme-toggle.MuiButton-root { min-width: 82px; padding: 7px 10px; font-size: 11px; border-color: var(--border); color: var(--foreground); flex-shrink: 0; }
+.hero-banner { color: var(--hero-foreground); }
+.hero-tag { color: var(--hero-foreground); }
+.hero-copy p { color: var(--hero-muted); }
+@media(max-width: 560px) { .topbar-right { gap: 10px; } .breadcrumb { gap: 6px; font-size: 10px; } .theme-toggle.MuiButton-root { min-width: 72px; } }

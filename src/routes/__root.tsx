@@ -12,8 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ThemeProvider, CssBaseline } from '@mui/material';
-import { theme } from '@/components/fittrack/theme';
+import { AppearanceProvider } from '@/components/fittrack/AppearanceProvider';
 import { WorkoutProvider } from '@/components/fittrack/WorkoutProvider';
 import { Layout } from '@/components/fittrack/Layout';
 
@@ -131,7 +130,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}><CssBaseline /><WorkoutProvider><Layout><Outlet /></Layout></WorkoutProvider></ThemeProvider>
+      <AppearanceProvider><WorkoutProvider><Layout><Outlet /></Layout></WorkoutProvider></AppearanceProvider>
     </QueryClientProvider>
   );
 }
