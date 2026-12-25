@@ -8,6 +8,20 @@
       "when": 1797901980148,
       "tag": "0000_create_fittrack_saves",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798169175344,
+      "tag": "0001_create_workout_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798169216980,
+      "tag": "0002_speed_up_workout_log_rules",
+      "breakpoints": true
     }
   ]
 }

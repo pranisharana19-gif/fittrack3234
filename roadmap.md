@@ -6,4 +6,8 @@
 
 - [x] Add the Brief check page with AI Gateway feedback beside the assignment review; verify validation, real conflict feedback, and phone layout.
 
+- [x] Workout log and progress page (history, weekly total, streak).
+- [x] Follow-a-routine screen with a rest timer between sets.
+- [x] Edit saved routines (already available on My workout).
+
 Published-site installation and offline use remain unverified until publication and device testing.

@@ -61,6 +61,37 @@ export type Database = {
         }
         Relationships: []
       }
+      workout_sessions: {
+        Row: {
+          completed_at: string
+          exercises: NonNullable<Json>
+          id: string
+          routine_id: string | null
+          routine_name: string
+          total_sets: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          exercises: NonNullable<Json>
+          id?: string
+          routine_id?: string | null
+          routine_name: string
+          total_sets: number
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string
+          exercises?: NonNullable<Json>
+          id?: string
+          routine_id?: string | null
+          routine_name?: string
+          total_sets?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
