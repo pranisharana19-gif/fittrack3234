@@ -40,3 +40,5 @@ Published-site installation and offline use remain unverified until publication 
 - [x] Optional accounts: sign up (email, password, display name), log in, log out, password reset, Google and Lovable sign-in; guests keep their workouts when they sign up. Guest-side screens verified; a real confirmed sign-up, logging in, logging out, Google and Lovable sign-in remain unverified (test user was declined).
 
 - [x] Always show a centred phone-width layout on computers and fill phone screens; verified bottom navigation, More menu and page links at 1280, 950, 390 and 360 px.
+
+- [x] Expand the assignment sample and explain requirements. Real AI feedback flags native-only/platform and hardcoded-data conflicts and returns zero conflicts for the compatible browser request. Sample controls and blank validation checked at 360 px; assignment review remains outside fitness menus. All 87 tests pass.

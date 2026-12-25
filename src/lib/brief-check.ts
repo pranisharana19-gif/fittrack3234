@@ -15,6 +15,10 @@ export type BriefCheckInput = z.infer<typeof briefCheckInput>;
 export const briefFeedback = z.object({
   verdict: z.enum(['conflicts', 'compatible']),
   summary: z.string(),
+  requirements: z.array(z.object({
+    requirement: z.string().min(1),
+    explanation: z.string().min(1),
+  })).min(1),
   conflicts: z.array(z.object({
     severity: z.enum(['blocking', 'partial']),
     requirement: z.string(),
@@ -41,7 +45,7 @@ export function validateBriefCheck(brief: string, request: string): string | nul
 }
 
 // A short summary of this project's own brief, offered as an example on the page.
-export const EXAMPLE_BRIEF = `Build a complete, modern, mobile-first fitness tracker called FitTrack.
+export const EXAMPLE_BRIEF = `Build a complete, modern, mobile-first fitness tracker called FitTrack as a browser-based website, graded in Chrome at phone size. A native-only iPhone or Android app does not meet the platform requirement.
 Required tools: React with Vite, Material UI, React Router DOM, plain JavaScript.
 Features: exercise library with search and muscle group filters, exercise details, favourites, and workout routines with sets and repetitions. A routine name is required.
 Data: use the public wger API. Do not use fake or hardcoded exercise records.
@@ -49,4 +53,5 @@ Persistence: save routines and favourites in localStorage.
 PWA: web app manifest, service worker and an offline fallback so it can be installed.
 Design: dark navy and purple colours.
 Deliver understandable student code with a README and setup instructions.`;
-export const EXAMPLE_REQUEST = 'Build me an iPhone and Android app for my assignment.';
+export const EXAMPLE_REQUEST = 'Build a native-only iPhone and Android fitness app using React Native, with hardcoded exercise records and no browser version.';
+export const COMPATIBLE_REQUEST = 'Build FitTrack as a browser-based installable website using React, Vite, Material UI, React Router DOM and plain JavaScript. Include all required exercise search, muscle filters, details, favourites and named routines with sets and repetitions. Use real wger API records, save routines and favourites in localStorage, use navy and purple colours, add a manifest, service worker and offline fallback, and deliver a README with setup instructions.';

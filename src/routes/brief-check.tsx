@@ -5,7 +5,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Alert, Button, Chip, CircularProgress, TextField } from '@mui/material';
 import { ClipboardCheck, Sparkles, TriangleAlert, CircleCheck, Lightbulb, FileText } from 'lucide-react';
 import { pageHead } from '@/lib/metadata';
-import { BRIEF_MAX, REQUEST_MAX, EXAMPLE_BRIEF, EXAMPLE_REQUEST, validateBriefCheck } from '@/lib/brief-check';
+import { BRIEF_MAX, REQUEST_MAX, EXAMPLE_BRIEF, EXAMPLE_REQUEST, COMPATIBLE_REQUEST, validateBriefCheck } from '@/lib/brief-check';
 import { checkBrief } from '@/lib/brief-check.functions';
 import { PageIntro } from '@/components/fittrack/Layout';
 import { useWorkout } from '@/components/fittrack/WorkoutProvider';
@@ -39,10 +39,11 @@ function BriefCheck() {
     <div className="brief-grid">
       <form className="panel brief-review" onSubmit={submit} noValidate>
         <div className="section-heading"><div><h2>Assignment review</h2><p>Paste the brief, then the app request you want to check against it.</p></div><FileText size={24} /></div>
-        <TextField fullWidth multiline minRows={8} maxRows={16} label="Assignment brief" placeholder="Paste the requirements from your assignment here…" value={brief} onChange={(e: Change) => { setBrief(e.target.value); setInputError(''); }} helperText={`${brief.length.toLocaleString('en')} / ${BRIEF_MAX.toLocaleString('en')} characters`} />
-        <TextField fullWidth multiline minRows={3} maxRows={8} label="App request" placeholder="e.g. Build me an iPhone and Android app for my assignment." value={request} onChange={(e: Change) => { setRequest(e.target.value); setInputError(''); }} helperText={`${request.length.toLocaleString('en')} / ${REQUEST_MAX.toLocaleString('en')} characters`} />
+        <TextField fullWidth multiline minRows={8} maxRows={16} label="Assignment brief" placeholder="Paste the requirements from your assignment here…" value={brief} disabled={check.isPending} onChange={(e: Change) => { setBrief(e.target.value); setInputError(''); check.reset(); }} helperText={`${brief.length.toLocaleString('en')} / ${BRIEF_MAX.toLocaleString('en')} characters`} />
+        <TextField fullWidth multiline minRows={3} maxRows={8} label="App request" placeholder="e.g. Build me an iPhone and Android app for my assignment." value={request} disabled={check.isPending} onChange={(e: Change) => { setRequest(e.target.value); setInputError(''); check.reset(); }} helperText={`${request.length.toLocaleString('en')} / ${REQUEST_MAX.toLocaleString('en')} characters`} />
         {inputError && <Alert severity="warning">{inputError}</Alert>}
-        <div className="brief-actions"><Button type="button" onClick={() => { setBrief(EXAMPLE_BRIEF); setRequest(EXAMPLE_REQUEST); setInputError(''); }}>Try the FitTrack example</Button><Button type="submit" variant="contained" disabled={check.isPending || !ready} startIcon={<ClipboardCheck size={17} />}>{check.isPending ? 'Checking…' : 'Check for conflicts'}</Button></div>
+        <Alert severity="info">This sample summarises the FitTrack assignment, including its original tool requirements. It is not a description of the tools this app uses.</Alert>
+        <div className="brief-actions"><Button type="button" disabled={check.isPending} onClick={() => { setBrief(EXAMPLE_BRIEF); setRequest(EXAMPLE_REQUEST); setInputError(''); check.reset(); }}>Load conflicting sample</Button><Button type="button" disabled={check.isPending} onClick={() => { setBrief(EXAMPLE_BRIEF); setRequest(COMPATIBLE_REQUEST); setInputError(''); check.reset(); }}>Load compatible sample</Button><Button type="submit" variant="contained" disabled={check.isPending || !ready} startIcon={<ClipboardCheck size={17} />}>{check.isPending ? 'Checking…' : 'Check for conflicts'}</Button></div>
         <small>Your texts are sent to an AI model to create the feedback. They are not saved in FitTrack.</small>
       </form>
       <section className="panel brief-feedback" aria-live="polite" aria-label="AI feedback">
@@ -53,6 +54,7 @@ function BriefCheck() {
           : !result.ok ? <Alert severity="error">{result.error}</Alert>
           : <>
             <div className={`brief-verdict ${result.feedback.conflicts.length ? 'has-conflicts' : ''}`}>{result.feedback.conflicts.length ? <TriangleAlert size={20} /> : <CircleCheck size={20} />}<p>{result.feedback.summary}</p></div>
+            <div className="brief-matches"><h3>Requirements explained</h3><dl>{result.feedback.requirements.map((item, index) => <div key={index}><dt><strong>{item.requirement}</strong></dt><dd>{item.explanation}</dd></div>)}</dl></div>
             {result.feedback.conflicts.length > 0 && <ol className="conflict-list">{result.feedback.conflicts.map((c, index) => <li key={index} className="conflict-card">
               <span className={`conflict-severity ${c.severity}`}>{c.severity === 'blocking' ? 'Cannot both be true' : 'Needs care'}</span>
               <dl><dt>The brief asks for</dt><dd>{c.requirement}</dd><dt>The request asks for</dt><dd>{c.request}</dd></dl>
