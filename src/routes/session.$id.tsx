@@ -6,7 +6,7 @@ import { ArrowLeft, Check, Flag, Layers, Timer, Undo2 } from 'lucide-react';
 import { pageHead } from '@/lib/metadata';
 import { PageIntro } from '@/components/fittrack/Layout';
 import { useWorkout } from '@/components/fittrack/WorkoutProvider';
-import { completedExercises, fetchBests, formatClock, logSession, newRecords, readWeight, REST_CHOICES, restRemaining } from '@/lib/progress';
+import { completedExercises, fetchBests, formatClock, logSession, MAX_NOTE_LENGTH, newRecords, readWeight, REST_CHOICES, restRemaining, validateWorkoutNote } from '@/lib/progress';
 import { formatWeight, toDisplayWeight, weightUnit } from '@/lib/units';
 export const Route = createFileRoute('/session/$id')({ head: () => pageHead('Workout in progress — FitTrack', 'Follow your saved routine set by set, rest with a countdown timer, and log the workout when you finish.'), component: WorkoutSession });
 function WorkoutSession() {
@@ -28,6 +28,8 @@ function WorkoutSession() {
   const [now, setNow] = useState(0);
   const [restOver, setRestOver] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [notes, setNotes] = useState('');
+  const noteError = validateWorkoutNote(notes);
   const previousUnits = useRef(units);
   const remaining = rest ? restRemaining(rest.endsAt, now) : 0;
   // While a rest is running, re-read the clock a few times a second.
@@ -72,7 +74,7 @@ function WorkoutSession() {
       const logged = completedExercises(routine.exercises, done, weights);
       const records = newRecords(logged, bests.data ?? []);
       const first = records[0];
-      await logSession(routine.id, routine.name, logged); await queryClient.invalidateQueries({ queryKey: ['progress'] });
+      await logSession(routine.id, routine.name, logged, notes); await queryClient.invalidateQueries({ queryKey: ['progress'] });
       notice(first ? `Workout logged. New personal best: ${first.name} ${formatWeight(first.kg, units)}${records.length > 1 ? ` and ${records.length - 1} more` : ''}!` : 'Workout logged. Great work!'); await navigate({ to: '/progress' });
     }
     catch { notice('Your workout could not be logged. Check your connection and try again.'); setSaving(false); }
@@ -94,6 +96,7 @@ function WorkoutSession() {
       <span className="session-count">{count} / {item.sets}<small>sets done</small></span>
       <div className="session-actions">{!complete && <TextField className="weight-field" label={`Weight (${weightUnit(units)})`} value={weightText} error={weightError?.id === item.exercise.id} onChange={event => { setTyped(current => ({ ...current, [item.exercise.id]: event.target.value })); setWeightError(null); }} slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': `Weight for ${item.exercise.name} in ${weightUnit(units)}` } }} />}{count > 0 && <IconButton aria-label={`Undo last set of ${item.exercise.name}`} onClick={() => undoSet(item.exercise.id, count)}><Undo2 size={17} /></IconButton>}<Button variant={complete ? 'text' : 'contained'} disabled={complete} startIcon={<Check size={16} />} onClick={() => completeSet(item.exercise.id, count + 1, weightText)} aria-label={complete ? `${item.exercise.name} complete` : `Complete set ${count + 1} of ${item.exercise.name}`}>{complete ? 'Complete' : `Complete set ${count + 1}`}</Button></div>
     </div>; })}</div>
-    <div className="panel session-footer"><span><strong>{doneSets} of {totalSets}</strong> sets done<span> · Only completed sets are logged · weight is optional</span></span><Button variant="contained" disabled={!doneSets || saving || !ready} startIcon={<Flag size={17} />} onClick={() => void finish()}>{saving ? 'Logging…' : 'Finish workout'}</Button></div>
+    <section className="panel session-notes" aria-label="Workout notes"><h2>Workout notes</h2><p>How did this session feel? What would you improve next time?</p><TextField fullWidth multiline minRows={3} label="Session note (optional)" placeholder="Felt strong today. Next time, focus on a slower lowering phase." value={notes} disabled={saving} onChange={event => setNotes(event.target.value)} error={Boolean(noteError)} helperText={noteError ?? `${notes.trim().length} / ${MAX_NOTE_LENGTH} characters · Saved when you finish your workout.`} /></section>
+    <div className="panel session-footer"><span><strong>{doneSets} of {totalSets}</strong> sets done<span> · Only completed sets are logged · weight is optional</span></span><Button variant="contained" disabled={!doneSets || saving || !ready || Boolean(noteError)} startIcon={<Flag size={17} />} onClick={() => void finish()}>{saving ? 'Logging…' : 'Finish workout'}</Button></div>
   </>;
 }

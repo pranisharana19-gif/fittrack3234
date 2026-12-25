@@ -10,7 +10,11 @@ export type Lift = { date: string; kg: number };
 export type WeekRow = { weekStart: string; workouts: number; sets: number };
 export const MAX_WEIGHT = 1000;
 export const WEEKS_SHOWN = 8;
-export type Session = { id: string; routineName: string; exercises: LoggedExercise[]; totalSets: number; completedAt: string };
+export type Session = { id: string; routineName: string; exercises: LoggedExercise[]; totalSets: number; completedAt: string; notes: string };
+export const MAX_NOTE_LENGTH = 1000;
+export function validateWorkoutNote(text: string) {
+  return text.trim().length > MAX_NOTE_LENGTH ? `Keep your note to ${MAX_NOTE_LENGTH} characters or fewer.` : null;
+}
 export type Activity = { completedAt: string; totalSets: number };
 export const REST_CHOICES = [30, 60, 90, 120];
 export const PAGE_SIZE = 20;
@@ -107,10 +111,18 @@ export function formatClock(seconds: number) { return `${Math.floor(seconds / 60
 
 // ---- Saved data (each visitor only reaches their own rows) ----
 
-export async function logSession(routineId: string, routineName: string, exercises: LoggedExercise[]) {
+export async function logSession(routineId: string, routineName: string, exercises: LoggedExercise[], notes = '') {
+  const invalid = validateWorkoutNote(notes);
+  if (invalid) throw new Error(invalid);
   const totalSets = exercises.reduce((total, e) => total + e.sets, 0);
   if (!totalSets) throw new Error('Complete at least one set before finishing.');
-  const { error } = await supabase.from('workout_sessions').insert({ routine_id: routineId, routine_name: routineName, exercises: exercises as unknown as NonNullable<Json>, total_sets: totalSets });
+  const { error } = await supabase.from('workout_sessions').insert({ routine_id: routineId, routine_name: routineName, exercises: exercises as unknown as NonNullable<Json>, total_sets: totalSets, notes: notes.trim() });
+  if (error) throw error;
+}
+export async function saveSessionNotes(id: string, notes: string) {
+  const invalid = validateWorkoutNote(notes);
+  if (invalid) throw new Error(invalid);
+  const { error } = await supabase.from('workout_sessions').update({ notes: notes.trim() }).eq('id', id).select('id').single();
   if (error) throw error;
 }
 export async function deleteSession(id: string) {
@@ -119,9 +131,9 @@ export async function deleteSession(id: string) {
 }
 /** One page of the history, newest first, plus the total number of logged workouts. */
 export async function fetchSessions(offset: number) {
-  const { data, error, count } = await supabase.from('workout_sessions').select('id, routine_name, exercises, total_sets, completed_at', { count: 'exact' }).order('completed_at', { ascending: false }).order('id').range(offset, offset + PAGE_SIZE - 1);
+  const { data, error, count } = await supabase.from('workout_sessions').select('id, routine_name, exercises, total_sets, completed_at, notes', { count: 'exact' }).order('completed_at', { ascending: false }).order('id').range(offset, offset + PAGE_SIZE - 1);
   if (error) throw error;
-  const sessions: Session[] = data.map(r => ({ id: r.id, routineName: r.routine_name, exercises: r.exercises as unknown as LoggedExercise[], totalSets: r.total_sets, completedAt: r.completed_at }));
+  const sessions: Session[] = data.map(r => ({ id: r.id, routineName: r.routine_name, exercises: r.exercises as unknown as LoggedExercise[], totalSets: r.total_sets, completedAt: r.completed_at, notes: r.notes }));
   return { sessions, total: count ?? sessions.length, offset };
 }
 /** Dates and set totals from the last year: enough for the weekly total and the streak. */

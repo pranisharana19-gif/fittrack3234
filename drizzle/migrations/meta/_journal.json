@@ -50,6 +50,20 @@
       "when": 1798216490682,
       "tag": "0006_remember_theme_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798223590853,
+      "tag": "0007_add_workout_session_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798223606637,
+      "tag": "0008_optimize_workout_notes_owner_check",
+      "breakpoints": true
     }
   ]
 }

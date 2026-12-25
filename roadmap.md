@@ -29,3 +29,5 @@ Published-site installation and offline use remain unverified until publication 
 - [x] Add and verify a short, hideable student guide for finding exercises, saving a routine, and starting a workout.
 
 - [x] Add an easy-to-find exercise progress chart with exercise selection, weight-change summary, and accessible daily values; verify computer and phone layouts with isolated sample records, empty and single-day states, units, and reloads.
+
+- [x] Add private per-session notes at workout completion and editable notes in history; verify real saving, validation, reloads, editing, cancellation, removal, failed-save retry, and phone layout.

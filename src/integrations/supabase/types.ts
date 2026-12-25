@@ -183,6 +183,7 @@ export type Database = {
           completed_at: string
           exercises: NonNullable<Json>
           id: string
+          notes: string
           routine_id: string | null
           routine_name: string
           total_sets: number
@@ -193,6 +194,7 @@ export type Database = {
           completed_at?: string
           exercises: NonNullable<Json>
           id?: string
+          notes?: string
           routine_id?: string | null
           routine_name: string
           total_sets: number
@@ -202,6 +204,7 @@ export type Database = {
           completed_at?: string
           exercises?: NonNullable<Json>
           id?: string
+          notes?: string
           routine_id?: string | null
           routine_name?: string
           total_sets?: number

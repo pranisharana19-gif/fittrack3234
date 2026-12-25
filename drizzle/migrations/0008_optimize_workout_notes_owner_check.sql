@@ -1,0 +1,1 @@
+ALTER POLICY "Owners update their workout notes" ON public.workout_sessions USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id);
