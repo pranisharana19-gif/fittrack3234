@@ -1,7 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppBar, Button, Dialog, DialogTitle, DialogContent, DialogActions, BottomNavigation, BottomNavigationAction, Menu, MenuItem, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { Dumbbell, LayoutGrid, Heart, ArrowUpRight, Download, Zap, ChevronRight, Smartphone, WifiOff, ClipboardCheck, TrendingUp, CalendarDays, Sparkles, Ruler, Ellipsis, Sun, Moon } from 'lucide-react';
+import { Dumbbell, LayoutGrid, Heart, ArrowUpRight, Download, Zap, ChevronRight, Smartphone, WifiOff, TrendingUp, CalendarDays, Sparkles, Ruler, Ellipsis, Sun, Moon } from 'lucide-react';
 import { useAppearance } from './AppearanceProvider';
 import { useWorkout } from './WorkoutProvider';
 import { registerOfflineSupport } from '@/lib/pwa';
@@ -14,7 +14,6 @@ const NAV = [
   { key: 'coach', to: '/coach', label: 'AI coach', short: 'AI coach', icon: Sparkles },
   { key: 'body', to: '/body', label: 'Body', short: 'Body', icon: Ruler },
   { key: 'favourites', to: '/favourites', label: 'Favourites', short: 'Favourites', icon: Heart },
-  { key: 'brief', to: '/brief-check', label: 'Brief check', short: 'Brief check', icon: ClipboardCheck },
 ] as const;
 const MOBILE_MAIN = NAV.slice(0, 4);
 const MOBILE_MORE = NAV.slice(4);
