@@ -13,3 +13,4 @@ describe('Genuine exercise images', () => {
     expect(exerciseImage({ id: 9, name: '2 Handed Kettlebell Swing', image: '' })).toBeNull();
   });
 });
+it.each([[235, 'Flutter Kicks'], [655, 'Tricep Dumbbell Kickback'], [1376, 'Recumbent Bike'], [1465, 'Spider Curl'], [1809, 'Reverse Hyperextension']] as const)('does not show an ambiguous or different variation for %s', (id, name) => { expect(exerciseImage({ id, name, image: '' })).toBeNull(); });

@@ -23,3 +23,5 @@
 Published-site installation and offline use remain unverified until publication and device testing.
 
 - [x] Add 29 reviewed exercise-specific photos and clearly label unavailable images; verify library, detail screens, and broken-image handling.
+
+- [x] Review all 29 supplemental photo matches against instructions; exclude five different or ambiguous variations and verify library/detail labels.
