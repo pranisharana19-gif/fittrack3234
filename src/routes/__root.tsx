@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppearanceProvider } from '@/components/fittrack/AppearanceProvider';
 import { WorkoutProvider } from '@/components/fittrack/WorkoutProvider';
+import { OfflineSync } from '@/components/fittrack/OfflineSync';
 import { Layout } from '@/components/fittrack/Layout';
 
 function NotFoundComponent() {
@@ -130,7 +131,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <WorkoutProvider><AppearanceProvider><Layout><Outlet /></Layout></AppearanceProvider></WorkoutProvider>
+      <WorkoutProvider><OfflineSync /><AppearanceProvider><Layout><Outlet /></Layout></AppearanceProvider></WorkoutProvider>
     </QueryClientProvider>
   );
 }

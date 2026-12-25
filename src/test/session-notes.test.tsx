@@ -13,7 +13,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({
   } }) }) }),
 }) } }));
 const session: Session = { id: 'session', routineName: 'Morning workout', completedAt: '2026-12-25T12:00:00Z', exercises: [], totalSets: 1, notes: '' };
-const mount = (notes = '') => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}><SessionNotes session={{ ...session, notes }} /></QueryClientProvider>);
+const mount = (notes = '', offline = false) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}><SessionNotes session={{ ...session, notes }} offline={offline} /></QueryClientProvider>);
 afterEach(cleanup);
 beforeEach(() => { store.notes = ''; store.fail = false; store.notice.mockClear(); store.insert.mockClear(); });
 describe('Workout session notes', () => {
@@ -43,5 +43,14 @@ describe('Workout session notes', () => {
     await screen.findByRole('alert');
     expect(screen.getByLabelText('Edit session note')).toHaveValue('Felt tired. Rest more.');
     expect(store.notice).not.toHaveBeenCalled();
+  });
+  it('keeps an offline note edit on this device without contacting the server', async () => {
+    window.localStorage.clear(); mount('Felt tired.', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit note' }));
+    fireEvent.change(screen.getByLabelText('Edit session note'), { target: { value: '  Go heavier next time.  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    await waitFor(() => expect(store.notice).toHaveBeenCalledWith('Note saved on this device. It will sync when you are back online.'));
+    expect(JSON.parse(window.localStorage.getItem('fittrack.pending') ?? '[]')).toEqual([{ id: 'session', type: 'note', notes: 'Go heavier next time.' }]);
+    expect(store.notes).toBe('');
   });
 });

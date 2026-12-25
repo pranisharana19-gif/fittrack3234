@@ -24,10 +24,12 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState('');
   const [failure, setFailure] = useState('');
   useEffect(() => {
-    let active = true;
+    let active = true; let loaded = false; let busy = false;
     // Show the favourites kept in localStorage straight away; the Cloud answer below replaces them.
     setFavourites(readLocalList<Exercise>(FAVOURITES_KEY));
     async function load() {
+      if (busy || loaded) return;
+      busy = true;
       try {
         const { data: session } = await supabase.auth.getSession();
         let user = session.session?.user;
@@ -35,11 +37,16 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         if (!user) throw new Error('Session unavailable');
         const [saved, liked, preferences] = await Promise.all([supabase.from('workout_routines').select('*').order('created_at', { ascending: false }), supabase.from('favourite_exercises').select('exercise'), supabase.from('user_preferences').select('unit_system, theme_mode').maybeSingle()]);
         if (saved.error || liked.error || preferences.error) throw saved.error || liked.error || preferences.error;
-        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); const cloudFavourites = liked.data.map(r => r.exercise as unknown as Exercise); setFavourites(cloudFavourites); writeLocalList(FAVOURITES_KEY, cloudFavourites); setUnits(preferences.data?.unit_system === 'imperial' ? 'imperial' : 'metric'); setThemeMode(preferences.data?.theme_mode === 'light' ? 'light' : 'dark'); setReady(true); }
+        if (active) { setUserId(user.id); setRoutines(saved.data.map(r => ({ id: r.id, name: r.name, exercises: r.exercises as unknown as WorkoutExercise[] }))); const cloudFavourites = liked.data.map(r => r.exercise as unknown as Exercise); setFavourites(cloudFavourites); writeLocalList(FAVOURITES_KEY, cloudFavourites); setUnits(preferences.data?.unit_system === 'imperial' ? 'imperial' : 'metric'); setThemeMode(preferences.data?.theme_mode === 'light' ? 'light' : 'dark'); setFailure(''); setReady(true); }
+        loaded = true;
       } catch { if (active) setFailure('Personal saves are unavailable. Check your connection and refresh to try again.'); }
+      finally { busy = false; }
     }
     void load();
-    return () => { active = false; };
+    // Coming back online reconnects the personal space without a manual refresh.
+    const retry = () => { void load(); };
+    window.addEventListener('online', retry);
+    return () => { active = false; window.removeEventListener('online', retry); };
   }, []);
   const add = (exercise: Exercise) => { setDraft(current => addExercise(current, exercise)); setMessage(`${exercise.name} is in your workout.`); };
   const toggleFavourite = async (exercise: Exercise) => {

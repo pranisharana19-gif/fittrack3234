@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import type { WorkoutExercise } from '@/lib/exercises';
+import { dropChange, readPending } from '@/lib/local-store';
 import { fromDisplayWeight, toDisplayWeight, weightUnit, type UnitSystem } from '@/lib/units';
 
 /** weights holds the kg used in each completed set; null means no weight was entered for that set. */
@@ -128,6 +129,25 @@ export async function saveSessionNotes(id: string, notes: string) {
 export async function deleteSession(id: string) {
   const { error } = await supabase.from('workout_sessions').delete().eq('id', id);
   if (error) throw error;
+}
+let syncing = false;
+/** Sends the changes made offline, oldest first. A change leaves the waiting list only after Lovable Cloud accepts it. */
+export async function syncPendingChanges() {
+  if (syncing) return { synced: 0, waiting: readPending().length };
+  syncing = true;
+  let synced = 0;
+  try {
+    for (const change of readPending()) {
+      try {
+        if (change.type === 'remove') await deleteSession(change.id); else await saveSessionNotes(change.id, change.notes);
+      } catch (error) {
+        // PGRST116 means the workout no longer exists, so its note edit has nothing to update. Anything else is retried later.
+        if ((error as { code?: string } | null)?.code !== 'PGRST116') continue;
+      }
+      dropChange(change.id, change); synced += 1;
+    }
+  } finally { syncing = false; }
+  return { synced, waiting: readPending().length };
 }
 /** One page of the history, newest first, plus the total number of logged workouts. */
 export async function fetchSessions(offset: number) {

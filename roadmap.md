@@ -33,3 +33,4 @@ Published-site installation and offline use remain unverified until publication 
 - [x] Add private per-session notes at workout completion and editable notes in history; verify real saving, validation, reloads, editing, cancellation, removal, failed-save retry, and phone layout.
 
 - [x] Keep favourites and workout history in localStorage as well as the private save; verified reload and no-connection behaviour with sample records. React Router DOM stays unavailable on this stack (documented in README).
+- [x] Let workout note edits and removals work offline from the localStorage history copy and sync on reconnect; verified with sample records for a dropped connection and a reopened app.
