@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import type { WorkoutExercise } from '@/lib/exercises';
-import { dropChange, readPending } from '@/lib/local-store';
+import { changeOffline, dropChange, readPending } from '@/lib/local-store';
 import { fromDisplayWeight, toDisplayWeight, weightUnit, type UnitSystem } from '@/lib/units';
 
 /** weights holds the kg used in each completed set; null means no weight was entered for that set. */
@@ -120,6 +120,20 @@ export async function logSession(routineId: string, routineName: string, exercis
   const { error } = await supabase.from('workout_sessions').insert({ routine_id: routineId, routine_name: routineName, exercises: exercises as unknown as NonNullable<Json>, total_sets: totalSets, notes: notes.trim() });
   if (error) throw error;
 }
+/** Save first on this device with one stable ID and timestamp. Retrying an uncertain upload cannot duplicate it. */
+export async function finishSession(routineId: string, routineName: string, exercises: LoggedExercise[], notes = '') {
+  const invalid = validateWorkoutNote(notes);
+  if (invalid) throw new Error(invalid);
+  const totalSets = exercises.reduce((total, e) => total + e.sets, 0);
+  if (!totalSets) throw new Error('Complete at least one set before finishing.');
+  const { data } = await supabase.auth.getSession();
+  const ownerId = data.session?.user.id;
+  if (!ownerId) throw new Error('Open your personal space online before saving a workout offline.');
+  const session: Session = { id: crypto.randomUUID(), routineName, exercises, totalSets, notes: notes.trim(), completedAt: new Date().toISOString() };
+  changeOffline({ id: session.id, type: 'create', session, routineId, ownerId });
+  if (navigator.onLine) await syncPendingChanges();
+  return { session, queued: readPending().some(c => c.id === session.id) };
+}
 export async function saveSessionNotes(id: string, notes: string) {
   const invalid = validateWorkoutNote(notes);
   if (invalid) throw new Error(invalid);
@@ -137,14 +151,25 @@ export async function syncPendingChanges() {
   syncing = true;
   let synced = 0;
   try {
+    const blocked = new Set<string>();
     for (const change of readPending()) {
+      if (blocked.has(change.id)) continue;
       try {
-        if (change.type === 'remove') await deleteSession(change.id); else await saveSessionNotes(change.id, change.notes);
+        if (change.type === 'create') {
+          const { data } = await supabase.auth.getSession();
+          if (data.session?.user.id !== change.ownerId) { blocked.add(change.id); continue; }
+          const s = change.session;
+          // ON CONFLICT DO NOTHING: an upload accepted before a lost response is not inserted twice or overwritten.
+          const { error } = await supabase.from('workout_sessions').upsert({ id: s.id, user_id: change.ownerId, routine_id: change.routineId, routine_name: s.routineName, exercises: s.exercises as unknown as NonNullable<Json>, total_sets: s.totalSets, completed_at: s.completedAt, notes: s.notes }, { onConflict: 'id', ignoreDuplicates: true });
+          if (error) throw error;
+        } else if (change.type === 'remove') await deleteSession(change.id); else await saveSessionNotes(change.id, change.notes);
       } catch (error) {
         // PGRST116 means the workout no longer exists, so its note edit has nothing to update. Anything else is retried later.
-        if ((error as { code?: string } | null)?.code !== 'PGRST116') continue;
+        if (change.type === 'create' || (error as { code?: string } | null)?.code !== 'PGRST116') { blocked.add(change.id); continue; }
       }
-      dropChange(change.id, change); synced += 1;
+      // If storage becomes unavailable during acknowledgement, keep the durable entry for a safe retry.
+      try { dropChange(change.id, change); } catch { break; }
+      synced += 1;
     }
   } finally { syncing = false; }
   return { synced, waiting: readPending().length };

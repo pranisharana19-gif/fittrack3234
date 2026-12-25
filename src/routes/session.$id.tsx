@@ -6,7 +6,7 @@ import { ArrowLeft, Check, Flag, Layers, Timer, Undo2 } from 'lucide-react';
 import { pageHead } from '@/lib/metadata';
 import { PageIntro } from '@/components/fittrack/Layout';
 import { useWorkout } from '@/components/fittrack/WorkoutProvider';
-import { completedExercises, fetchBests, formatClock, logSession, MAX_NOTE_LENGTH, newRecords, readWeight, REST_CHOICES, restRemaining, validateWorkoutNote } from '@/lib/progress';
+import { completedExercises, fetchBests, finishSession, formatClock, MAX_NOTE_LENGTH, newRecords, readWeight, REST_CHOICES, restRemaining, validateWorkoutNote } from '@/lib/progress';
 import { formatWeight, toDisplayWeight, weightUnit } from '@/lib/units';
 export const Route = createFileRoute('/session/$id')({ head: () => pageHead('Workout in progress — FitTrack', 'Follow your saved routine set by set, rest with a countdown timer, and log the workout when you finish.'), component: WorkoutSession });
 function WorkoutSession() {
@@ -74,10 +74,10 @@ function WorkoutSession() {
       const logged = completedExercises(routine.exercises, done, weights);
       const records = newRecords(logged, bests.data ?? []);
       const first = records[0];
-      await logSession(routine.id, routine.name, logged, notes); await queryClient.invalidateQueries({ queryKey: ['progress'] });
-      notice(first ? `Workout logged. New personal best: ${first.name} ${formatWeight(first.kg, units)}${records.length > 1 ? ` and ${records.length - 1} more` : ''}!` : 'Workout logged. Great work!'); await navigate({ to: '/progress' });
+      const { queued } = await finishSession(routine.id, routine.name, logged, notes); void queryClient.invalidateQueries({ queryKey: ['progress'] });
+      notice(queued ? 'Workout saved on this device. It will sync when you reconnect.' : first ? `Workout logged. New personal best: ${first.name} ${formatWeight(first.kg, units)}${records.length > 1 ? ` and ${records.length - 1} more` : ''}!` : 'Workout logged. Great work!'); await navigate({ to: '/progress' });
     }
-    catch { notice('Your workout could not be logged. Check your connection and try again.'); setSaving(false); }
+    catch { notice('Your workout could not be saved on this device. Check that browser storage is available and try again. Your completed sets are still here.'); setSaving(false); }
   };
   return <><PageIntro eyebrow="WORKOUT IN PROGRESS" title={routine.name} description="Enter the weight you lift, complete each set, rest, then go again."><Button component={Link} to="/my-workout" variant="outlined" startIcon={<ArrowLeft size={17} />}>Back</Button></PageIntro>
     <section className="panel rest-panel" aria-label="Rest timer"><div className="rest-head"><span className="stat-icon"><Timer size={21} /></span><div><h2>{rest ? 'Rest' : restOver ? 'Rest over — go again!' : 'Rest timer'}</h2><p>{rest ? 'Breathe. Your next set starts soon.' : 'Starts by itself each time you complete a set.'}</p></div><strong className="rest-clock" role="timer" aria-label="Rest time left">{formatClock(rest ? remaining : restLength)}</strong></div>

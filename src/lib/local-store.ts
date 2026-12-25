@@ -25,16 +25,18 @@ export function writeLocalList<T>(key: string, items: T[]) {
 // Lovable Cloud and only then taken off the list, so nothing is lost if the sync is interrupted.
 export const PENDING_KEY = 'fittrack.pending';
 export const LOCAL_CHANGE_EVENT = 'fittrack-local-change';
-export type PendingChange = { id: string; type: 'note'; notes: string } | { id: string; type: 'remove' };
+import type { Session } from '@/lib/progress';
+export type PendingChange = { id: string; type: 'note'; notes: string } | { id: string; type: 'remove' } | { id: string; type: 'create'; session: Session; routineId: string; ownerId: string };
 
 export function readPending() { return readLocalList<PendingChange>(PENDING_KEY); }
 function writePending(changes: PendingChange[]) {
-  writeLocalList(PENDING_KEY, changes);
+  // The queue is the durable save, not an optional cache. Never claim success if storage is blocked/full.
+  window.localStorage.setItem(PENDING_KEY, JSON.stringify(changes));
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
 }
 /** Adds a waiting change. Only the newest change per workout is kept, so a removal replaces an earlier note edit. */
 export function queueChange(change: PendingChange) {
-  writePending([...readPending().filter(c => c.id !== change.id), change]);
+  writePending([...readPending().filter(c => c.id !== change.id || (c.type === 'create' && change.type !== 'create')), change]);
 }
 /** Takes a workout's waiting change off the list. With `only`, a newer change made in the meantime stays. */
 export function dropChange(id: string, only?: PendingChange) {
@@ -44,14 +46,20 @@ export function dropChange(id: string, only?: PendingChange) {
 }
 /** Shows a history list as it will look once the waiting changes are synced. */
 export function applyPending<T extends { id: string; notes: string }>(sessions: T[], changes: PendingChange[]): T[] {
-  return sessions.flatMap(session => {
-    const change = changes.find(c => c.id === session.id);
+  const merged = [...sessions];
+  for (const change of changes) {
+    // A full Session supplies all history fields; callers use Session or a subset of its fields.
+    if (change.type === 'create' && !merged.some(s => s.id === change.id)) merged.unshift(change.session as unknown as T);
+  }
+  return merged.flatMap(session => {
+    const change = changes.find(c => c.id === session.id && c.type !== 'create');
     if (!change) return [session];
-    return change.type === 'remove' ? [] : [{ ...session, notes: change.notes }];
+    return change.type === 'remove' ? [] : change.type === 'note' ? [{ ...session, notes: change.notes }] : [session];
   });
 }
 /** Applies a change to the localStorage history copy and puts it on the waiting list. */
 export function changeOffline(change: PendingChange) {
-  writeLocalList(HISTORY_KEY, applyPending(readLocalList<{ id: string; notes: string }>(HISTORY_KEY), [change]));
   queueChange(change);
+  writeLocalList(HISTORY_KEY, applyPending(readLocalList<Session>(HISTORY_KEY), [change]));
+  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
 }

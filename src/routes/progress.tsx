@@ -39,7 +39,7 @@ function Progress() {
   // Waiting changes are laid over what Lovable Cloud returned, so an unsynced edit never appears to be undone.
   const sessions = useMemo(() => applyPending(history.data?.pages.flatMap(p => p.sessions) ?? [], pending), [history.data, pending]);
   useEffect(() => { if (history.data) { writeLocalList(HISTORY_KEY, sessions); setSavedCopy(sessions); } }, [history.data, sessions]);
-  const total = Math.max(0, (history.data?.pages[0]?.total ?? 0) - pending.filter(c => c.type === 'remove').length);
+  const total = Math.max(0, (history.data?.pages[0]?.total ?? 0) + pending.filter(c => c.type === 'create' && !history.data?.pages.some(p => p.sessions.some(s => s.id === c.id))).length - pending.filter(c => c.type === 'remove').length);
   const today = new Date();
   const week = weekSummary(activity.data ?? [], today);
   const streak = currentStreak((activity.data ?? []).map(a => new Date(a.completedAt)), today);
@@ -47,7 +47,11 @@ function Progress() {
   const offline = !ready || !online;
   const remove = async () => {
     const id = deleteId; setDeleteId('');
-    if (offline) { changeOffline({ id, type: 'remove' }); notice('Workout removed on this device. It will sync when you are back online.'); return; }
+    if (offline || readPending().some(c => c.id === id && c.type === 'create')) {
+      try { changeOffline({ id, type: 'remove' }); notice('Workout removed on this device. It will sync when you are back online.'); }
+      catch { notice('Removal could not be saved on this device. Your workout is still here.'); }
+      return;
+    }
     try { await deleteSession(id); dropChange(id); await queryClient.invalidateQueries({ queryKey: ['progress'] }); notice('Workout removed from your log.'); }
     catch { notice('Could not remove the workout. Please try again.'); }
   };
