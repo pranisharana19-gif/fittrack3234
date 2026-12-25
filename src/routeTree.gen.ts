@@ -10,9 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BodyRouteImport } from './routes/body'
 import { Route as BriefCheckRouteImport } from './routes/brief-check'
+import { Route as CoachRouteImport } from './routes/coach'
 import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as MyWorkoutRouteImport } from './routes/my-workout'
+import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ExerciseIdRouteImport } from './routes/exercise.$id'
 import { Route as SessionIdRouteImport } from './routes/session.$id'
@@ -22,9 +25,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BodyRoute = BodyRouteImport.update({
+  id: '/body',
+  path: '/body',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BriefCheckRoute = BriefCheckRouteImport.update({
   id: '/brief-check',
   path: '/brief-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoachRoute = CoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavouritesRoute = FavouritesRouteImport.update({
@@ -35,6 +48,11 @@ const FavouritesRoute = FavouritesRouteImport.update({
 const MyWorkoutRoute = MyWorkoutRouteImport.update({
   id: '/my-workout',
   path: '/my-workout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlannerRoute = PlannerRouteImport.update({
+  id: '/planner',
+  path: '/planner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProgressRoute = ProgressRouteImport.update({
@@ -55,18 +73,24 @@ const SessionIdRoute = SessionIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/body': typeof BodyRoute
   '/brief-check': typeof BriefCheckRoute
+  '/coach': typeof CoachRoute
   '/favourites': typeof FavouritesRoute
   '/my-workout': typeof MyWorkoutRoute
+  '/planner': typeof PlannerRoute
   '/progress': typeof ProgressRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/session/$id': typeof SessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/body': typeof BodyRoute
   '/brief-check': typeof BriefCheckRoute
+  '/coach': typeof CoachRoute
   '/favourites': typeof FavouritesRoute
   '/my-workout': typeof MyWorkoutRoute
+  '/planner': typeof PlannerRoute
   '/progress': typeof ProgressRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/session/$id': typeof SessionIdRoute
@@ -74,9 +98,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/body': typeof BodyRoute
   '/brief-check': typeof BriefCheckRoute
+  '/coach': typeof CoachRoute
   '/favourites': typeof FavouritesRoute
   '/my-workout': typeof MyWorkoutRoute
+  '/planner': typeof PlannerRoute
   '/progress': typeof ProgressRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/session/$id': typeof SessionIdRoute
@@ -85,27 +112,36 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/body'
     | '/brief-check'
+    | '/coach'
     | '/favourites'
     | '/my-workout'
+    | '/planner'
     | '/progress'
     | '/exercise/$id'
     | '/session/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/body'
     | '/brief-check'
+    | '/coach'
     | '/favourites'
     | '/my-workout'
+    | '/planner'
     | '/progress'
     | '/exercise/$id'
     | '/session/$id'
   id:
     | '__root__'
     | '/'
+    | '/body'
     | '/brief-check'
+    | '/coach'
     | '/favourites'
     | '/my-workout'
+    | '/planner'
     | '/progress'
     | '/exercise/$id'
     | '/session/$id'
@@ -113,9 +149,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BodyRoute: typeof BodyRoute
   BriefCheckRoute: typeof BriefCheckRoute
+  CoachRoute: typeof CoachRoute
   FavouritesRoute: typeof FavouritesRoute
   MyWorkoutRoute: typeof MyWorkoutRoute
+  PlannerRoute: typeof PlannerRoute
   ProgressRoute: typeof ProgressRoute
   ExerciseIdRoute: typeof ExerciseIdRoute
   SessionIdRoute: typeof SessionIdRoute
@@ -130,11 +169,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/body': {
+      id: '/body'
+      path: '/body'
+      fullPath: '/body'
+      preLoaderRoute: typeof BodyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brief-check': {
       id: '/brief-check'
       path: '/brief-check'
       fullPath: '/brief-check'
       preLoaderRoute: typeof BriefCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coach': {
+      id: '/coach'
+      path: '/coach'
+      fullPath: '/coach'
+      preLoaderRoute: typeof CoachRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favourites': {
@@ -149,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/my-workout'
       fullPath: '/my-workout'
       preLoaderRoute: typeof MyWorkoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planner': {
+      id: '/planner'
+      path: '/planner'
+      fullPath: '/planner'
+      preLoaderRoute: typeof PlannerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/progress': {
@@ -177,9 +237,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BodyRoute: BodyRoute,
   BriefCheckRoute: BriefCheckRoute,
+  CoachRoute: CoachRoute,
   FavouritesRoute: FavouritesRoute,
   MyWorkoutRoute: MyWorkoutRoute,
+  PlannerRoute: PlannerRoute,
   ProgressRoute: ProgressRoute,
   ExerciseIdRoute: ExerciseIdRoute,
   SessionIdRoute: SessionIdRoute,

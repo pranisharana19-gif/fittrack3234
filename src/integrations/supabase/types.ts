@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      body_measurements: {
+        Row: {
+          chest_cm: number | null
+          created_at: string
+          hips_cm: number | null
+          id: string
+          measured_on: string
+          user_id: string
+          waist_cm: number | null
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          chest_cm?: number | null
+          created_at?: string
+          hips_cm?: number | null
+          id?: string
+          measured_on: string
+          user_id?: string
+          waist_cm?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          chest_cm?: number | null
+          created_at?: string
+          hips_cm?: number | null
+          id?: string
+          measured_on?: string
+          user_id?: string
+          waist_cm?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
       favourite_exercises: {
         Row: {
           created_at: string
@@ -35,6 +69,55 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      fitness_goals: {
+        Row: {
+          updated_at: string
+          user_id: string
+          weekly_workouts: number
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          user_id?: string
+          weekly_workouts: number
+        }
+        Update: {
+          updated_at?: string
+          user_id?: string
+          weekly_workouts?: number
+        }
+        Relationships: []
+      }
+      planned_workouts: {
+        Row: {
+          created_at: string
+          routine_id: string
+          user_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          routine_id: string
+          user_id?: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          routine_id?: string
+          user_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planned_workouts_routine_id_fkey"
+            columns: ["routine_id"]
+            isOneToOne: false
+            referencedRelation: "workout_routines"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       workout_routines: {
         Row: {

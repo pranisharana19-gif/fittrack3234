@@ -4,12 +4,14 @@ import type { Json } from '@/integrations/supabase/types';
 import { addExercise, validateRoutine, type Exercise, type WorkoutExercise } from '@/lib/exercises';
 import { Alert, Snackbar } from '@mui/material';
 export type Routine = { id: string; name: string; exercises: WorkoutExercise[] };
-type Context = { favourites: Exercise[]; routines: Routine[]; draft: WorkoutExercise[]; setDraft: React.Dispatch<React.SetStateAction<WorkoutExercise[]>>; add: (e: Exercise) => void; toggleFavourite: (e: Exercise) => Promise<void>; save: (name: string, id?: string) => Promise<boolean>; removeRoutine: (id: string) => Promise<void>; ready: boolean; notice: (text: string) => void };
+type Context = { favourites: Exercise[]; routines: Routine[]; draft: WorkoutExercise[]; setDraft: React.Dispatch<React.SetStateAction<WorkoutExercise[]>>; draftName: string; setDraftName: (name: string) => void; add: (e: Exercise) => void; toggleFavourite: (e: Exercise) => Promise<void>; save: (name: string, id?: string) => Promise<boolean>; removeRoutine: (id: string) => Promise<void>; ready: boolean; notice: (text: string) => void };
 const WorkoutContext = createContext<Context | null>(null);
 export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [favourites, setFavourites] = useState<Exercise[]>([]);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [draft, setDraft] = useState<WorkoutExercise[]>([]);
+  // The name typed for the routine being built; it stays while you browse for exercises.
+  const [draftName, setDraftName] = useState('');
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState('');
   const [message, setMessage] = useState('');
@@ -54,7 +56,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     if (result.error) { setMessage('Could not delete the routine. Please try again.'); return; }
     setRoutines(current => current.filter(r => r.id !== id)); setMessage('Routine deleted.');
   };
-  return <WorkoutContext.Provider value={{ favourites, routines, draft, setDraft, add, toggleFavourite, save, removeRoutine, ready, notice: setMessage }}>
+  return <WorkoutContext.Provider value={{ favourites, routines, draft, setDraft, draftName, setDraftName, add, toggleFavourite, save, removeRoutine, ready, notice: setMessage }}>
     {failure && <Alert severity="warning">{failure}</Alert>}{children}
     <Snackbar open={Boolean(message)} autoHideDuration={4500} onClose={() => setMessage('')} message={message} />
   </WorkoutContext.Provider>;

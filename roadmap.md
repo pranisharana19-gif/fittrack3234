@@ -10,4 +10,9 @@
 - [x] Follow-a-routine screen with a rest timer between sets.
 - [x] Edit saved routines (already available on My workout).
 
+- [x] Weekly workout planner with upcoming workouts.
+- [x] Weekly goal and milestones on Progress.
+- [x] Body measurement tracker with trend chart.
+- [x] AI routine suggestions from real exercises.
+
 Published-site installation and offline use remain unverified until publication and device testing.
