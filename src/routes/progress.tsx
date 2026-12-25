@@ -9,10 +9,11 @@ import { useWorkout } from '@/components/fittrack/WorkoutProvider';
 import { GoalPanel } from '@/components/fittrack/GoalPanel';
 import { WeeklySummary } from '@/components/fittrack/WeeklySummary';
 import { PersonalBests } from '@/components/fittrack/PersonalBests';
-import { currentStreak, deleteSession, fetchActivity, fetchSessions, formatKg, PAGE_SIZE, topWeight, weekSummary } from '@/lib/progress';
+import { currentStreak, deleteSession, fetchActivity, fetchSessions, PAGE_SIZE, topWeight, weekSummary } from '@/lib/progress';
+import { formatWeight } from '@/lib/units';
 export const Route = createFileRoute('/progress')({ head: () => pageHead('Your Progress — FitTrack', 'See your workout history, weekly summaries, personal bests for every exercise, and your current streak.'), component: Progress });
 function Progress() {
-  const { ready, notice } = useWorkout();
+  const { ready, notice, units } = useWorkout();
   const queryClient = useQueryClient();
   const [deleteId, setDeleteId] = useState('');
   // The log is private, so it loads in the browser once the personal space is connected.
@@ -37,7 +38,7 @@ function Progress() {
       <WeeklySummary />
       <PersonalBests />
       <section><div className="section-heading"><div><h2>Workout history<span className="section-count">{total}</span></h2><p>Newest first.</p></div></div>
-        {sessions.length ? <ol className="history-list">{sessions.map(s => <li className="panel history-card" key={s.id}><div className="history-head"><div><h3>{s.routineName}</h3><p>{new Date(s.completedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {new Date(s.completedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · {s.totalSets} sets</p></div><IconButton aria-label={`Remove ${s.routineName} from your log`} onClick={() => setDeleteId(s.id)}><Trash2 size={17} /></IconButton></div><ul>{s.exercises.map((e, index) => { const top = topWeight(e); return <li key={index}>{e.name}<span>{e.sets} × {e.reps}{top === null ? '' : ` · ${formatKg(top)}`}</span></li>; })}</ul></li>)}</ol>
+        {sessions.length ? <ol className="history-list">{sessions.map(s => <li className="panel history-card" key={s.id}><div className="history-head"><div><h3>{s.routineName}</h3><p>{new Date(s.completedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {new Date(s.completedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · {s.totalSets} sets</p></div><IconButton aria-label={`Remove ${s.routineName} from your log`} onClick={() => setDeleteId(s.id)}><Trash2 size={17} /></IconButton></div><ul>{s.exercises.map((e, index) => { const top = topWeight(e); return <li key={index}>{e.name}<span>{e.sets} × {e.reps}{top === null ? '' : ` · ${formatWeight(top, units)}`}</span></li>; })}</ul></li>)}</ol>
           : <div className="empty-state panel"><Trophy size={32} /><h3>No workouts logged yet</h3><p>Start a saved routine from My workout and finish it to see it here.</p><Button component={Link} to="/my-workout" variant="contained">Go to my workout</Button></div>}
         {history.hasNextPage && <div className="history-more"><Button variant="outlined" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? 'Loading…' : 'Show older workouts'}</Button></div>}
       </section></>}

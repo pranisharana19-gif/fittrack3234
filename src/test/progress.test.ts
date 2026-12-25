@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { completedExercises, currentStreak, dailyBest, formatClock, newRecords, readWeight, recordHistory, restRemaining, topWeight, weekChanges, type Best } from '@/lib/progress';
 import { weekSummary } from '@/lib/progress';
+import { formatWeight } from '@/lib/units';
 import type { Exercise } from '@/lib/exercises';
 const exercise: Exercise = { id: 1, name: 'Test press', group: 'Chest', muscles: [], equipment: [], image: '', description: '', license: '', licenseUrl: '', author: '' };
 const day = (d: number, h = 12) => new Date(2026, 11, d, h);
@@ -25,6 +26,14 @@ describe('FitTrack progress rules', () => {
  it('accepts a blank weight or 0.01 to 1000 kg with up to two decimals', () => {
   expect(readWeight('')).toEqual({ kg: null }); expect(readWeight(' 42,5 ')).toEqual({ kg: 42.5 }); expect(readWeight('1000')).toEqual({ kg: 1000 }); expect(readWeight('1.25')).toEqual({ kg: 1.25 });
   for (const bad of ['0', '-5', '1000.5', '12.345', 'heavy']) expect(readWeight(bad)).toHaveProperty('error');
+ });
+ it('reads pounds and stores kilograms when imperial units are selected', () => {
+  expect(readWeight('150', 'imperial')).toEqual({ kg: 68.0389 });
+  expect(readWeight('', 'imperial')).toEqual({ kg: null });
+  expect(readWeight('0.02', 'imperial')).toHaveProperty('error');
+  expect(readWeight('2204.63', 'imperial')).toHaveProperty('error');
+  expect(formatWeight(68.0389, 'imperial')).toBe('150 lb');
+  expect(formatWeight(42.5)).toBe('42.5 kg');
  });
  it('finds the heaviest set and which exercises beat their personal best', () => {
   const best = (name: string, bestKg: number): Best => ({ name, group: 'Chest', bestKg, bestReps: 12, achievedAt: day(1).toISOString(), lastKg: bestKg, sessions: 1 });

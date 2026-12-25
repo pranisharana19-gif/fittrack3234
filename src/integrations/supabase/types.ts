@@ -17,34 +17,46 @@ export type Database = {
       body_measurements: {
         Row: {
           chest_cm: number | null
+          chest_cm_precise: number | null
           created_at: string
           hips_cm: number | null
+          hips_cm_precise: number | null
           id: string
           measured_on: string
           user_id: string
           waist_cm: number | null
+          waist_cm_precise: number | null
           weight_kg: number | null
+          weight_kg_precise: number | null
         }
         ComputedFields: never
         Insert: {
           chest_cm?: number | null
+          chest_cm_precise?: number | null
           created_at?: string
           hips_cm?: number | null
+          hips_cm_precise?: number | null
           id?: string
           measured_on: string
           user_id?: string
           waist_cm?: number | null
+          waist_cm_precise?: number | null
           weight_kg?: number | null
+          weight_kg_precise?: number | null
         }
         Update: {
           chest_cm?: number | null
+          chest_cm_precise?: number | null
           created_at?: string
           hips_cm?: number | null
+          hips_cm_precise?: number | null
           id?: string
           measured_on?: string
           user_id?: string
           waist_cm?: number | null
+          waist_cm_precise?: number | null
           weight_kg?: number | null
+          weight_kg_precise?: number | null
         }
         Relationships: []
       }
@@ -118,6 +130,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_preferences: {
+        Row: {
+          unit_system: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          unit_system?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          unit_system?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       workout_routines: {
         Row: {

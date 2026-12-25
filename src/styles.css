@@ -51,10 +51,13 @@
   --success: #16745b; --rose: #b32d75;
 }
 .theme-toggle.MuiButton-root { min-width: 82px; padding: 7px 10px; font-size: 11px; border-color: var(--border); color: var(--foreground); flex-shrink: 0; }
+.unit-toggle.MuiToggleButtonGroup-root { flex-shrink: 0; }
+.unit-toggle .MuiToggleButton-root { border-color: var(--border); color: var(--muted-foreground); padding: 6px 8px; font-size: 10px; line-height: 1.2; }
+.unit-toggle .MuiToggleButton-root.Mui-selected { color: var(--primary); background: var(--primary-soft); }
 .hero-banner { color: var(--hero-foreground); }
 .hero-tag { color: var(--hero-foreground); }
 .hero-copy p { color: var(--hero-muted); }
-@media(max-width: 560px) { .topbar-right { gap: 10px; } .breadcrumb { gap: 6px; font-size: 10px; } .theme-toggle.MuiButton-root { min-width: 72px; } }
+@media(max-width: 560px) { .topbar-right { gap: 8px; } .breadcrumb { gap: 6px; font-size: 10px; min-width: 0; } .breadcrumb strong { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .theme-toggle.MuiButton-root { min-width: 72px; } .unit-toggle .MuiToggleButton-root { padding: 6px; font-size: 9px; } }
 /* Weights, personal bests and weekly summaries */
 .session-best, .session-logged { font-size: 11px; }
 .session-name > .session-logged { color: var(--primary); }

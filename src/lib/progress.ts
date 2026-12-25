@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import type { WorkoutExercise } from '@/lib/exercises';
+import { fromDisplayWeight, toDisplayWeight, weightUnit, type UnitSystem } from '@/lib/units';
 
 /** weights holds the kg used in each completed set; null means no weight was entered for that set. */
 export type LoggedExercise = { name: string; group: string; sets: number; reps: number; weights?: (number | null)[] };
@@ -51,13 +52,15 @@ export function completedExercises(planned: WorkoutExercise[], done: Record<numb
     return logged;
   }).filter(e => e.sets > 0);
 }
-/** Reads the weight box. Blank means "no weight"; otherwise 0.01 to 1000 kg with up to two decimals. */
-export function readWeight(text: string): { kg: number | null } | { error: string } {
+/** Reads the weight box in the chosen units and returns the canonical kg value. */
+export function readWeight(text: string, units: UnitSystem = 'metric'): { kg: number | null } | { error: string } {
   const clean = text.trim().replace(',', '.');
   if (!clean) return { kg: null };
-  const kg = Number(clean);
-  if (!/^\d{1,4}(\.\d{1,2})?$/.test(clean) || kg <= 0 || kg > MAX_WEIGHT) return { error: `Enter a weight from 0.01 to ${MAX_WEIGHT} kg, or leave it blank.` };
-  return { kg };
+  const value = Number(clean);
+  const min = units === 'metric' ? 0.01 : 0.03;
+  const max = units === 'metric' ? MAX_WEIGHT : Math.floor(toDisplayWeight(MAX_WEIGHT, units) * 100) / 100;
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(clean) || value < min || value > max) return { error: `Enter a weight from ${min} to ${max} ${weightUnit(units)}, or leave it blank.` };
+  return { kg: fromDisplayWeight(value, units) };
 }
 /** The heaviest weight used in one logged exercise, or null when no weight was entered. */
 export function topWeight(exercise: LoggedExercise) {
@@ -92,7 +95,6 @@ export function dailyBest(lifts: Lift[]) {
 export function weekChanges(weeks: WeekRow[]) {
   return weeks.map((week, index) => { const before = weeks[index + 1]; return { ...week, change: before ? week.workouts - before.workouts : null }; });
 }
-export function formatKg(kg: number) { return `${Math.round(kg * 100) / 100} kg`; }
 export function restRemaining(endsAt: number, now: number) { return Math.max(0, Math.ceil((endsAt - now) / 1000)); }
 export function formatClock(seconds: number) { return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
 

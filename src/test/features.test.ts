@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Exercise } from '@/lib/exercises';
 import { upcomingWorkouts, weekdayIndex } from '@/lib/planner';
 import { goalProgress, milestoneStatus } from '@/lib/goals';
-import { metricChange, readMeasurement, type Measurement } from '@/lib/body';
+import { formatMeasurement, metricChange, readMeasurement, type Measurement } from '@/lib/body';
 import { buildSuggestion, pickCandidates, usableWith } from '@/lib/coach';
 
 const exercise = (id: number, group = 'Chest', equipment: string[] = []): Exercise => ({ id, name: `Exercise ${id}`, group, muscles: [], equipment, image: '', description: '', license: '', licenseUrl: '', author: '' });
@@ -46,6 +46,13 @@ describe('Body measurements', () => {
     expect(readMeasurement({ ...form, weight: '5' }, thursday).ok).toBe(false);
     expect(readMeasurement({ ...form, weight: '70.55' }, thursday).ok).toBe(false);
     expect(readMeasurement({ ...form, hips: 'abc' }, thursday).ok).toBe(false);
+  });
+  it('accepts pounds and inches, then saves precise kg and cm values', () => {
+    const result = readMeasurement({ ...form, weight: '154.3', waist: '31.5' }, thursday, 'imperial');
+    expect(result).toEqual({ ok: true, date: '2026-12-24', values: { weight: 69.99, waist: 80.01, chest: null, hips: null } });
+    expect(readMeasurement({ ...form, weight: '5' }, thursday, 'imperial').ok).toBe(false);
+    expect(formatMeasurement(69.99, 'weight', 'imperial')).toBe('154.3 lb');
+    expect(formatMeasurement(80.01, 'waist', 'imperial')).toBe('31.5 in');
   });
   it('reports the change from the first entry to the latest one', () => {
     const entry = (date: string, weight: number | null): Measurement => ({ id: date, date, weight, waist: null, chest: null, hips: null });

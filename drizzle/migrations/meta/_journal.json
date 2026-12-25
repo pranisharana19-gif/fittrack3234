@@ -36,6 +36,13 @@
       "when": 1798171289762,
       "tag": "0004_add_performance_views_and_weekly_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798172851282,
+      "tag": "0005_add_unit_preferences",
+      "breakpoints": true
     }
   ]
 }

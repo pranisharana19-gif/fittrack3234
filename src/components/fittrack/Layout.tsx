@@ -1,6 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppBar, Button, Dialog, DialogTitle, DialogContent, DialogActions, BottomNavigation, BottomNavigationAction, Menu, MenuItem } from '@mui/material';
+import { AppBar, Button, Dialog, DialogTitle, DialogContent, DialogActions, BottomNavigation, BottomNavigationAction, Menu, MenuItem, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { Dumbbell, LayoutGrid, Heart, ArrowUpRight, Download, Zap, ChevronRight, Smartphone, WifiOff, ClipboardCheck, TrendingUp, CalendarDays, Sparkles, Ruler, Ellipsis, Sun, Moon } from 'lucide-react';
 import { useAppearance } from './AppearanceProvider';
 import { useWorkout } from './WorkoutProvider';
@@ -22,7 +22,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 export function Layout({ children }: { children: ReactNode }) {
   const { mode, toggleTheme } = useAppearance();
   const pathname = useRouterState({ select: s => s.location.pathname });
-  const { routines, favourites, draft, ready } = useWorkout();
+  const { routines, favourites, draft, ready, units, unitsBusy, changeUnits } = useWorkout();
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [installHelp, setInstallHelp] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -45,7 +45,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="sidebar-bottom"><div className="install-card"><span className="install-icon"><Smartphone size={21} /></span><h3>Your gym. Anywhere.</h3><p>Keep FitTrack a tap away.<br />Add it to your home screen.</p><Button variant="outlined" onClick={() => void install()} endIcon={<Download size={15} />}>Install FitTrack</Button></div>
       <div className="sidebar-footer"><span className="status-dot" />Made for your next rep.</div><small>FITTRACK © {new Date().getFullYear()}</small></div>
     </aside>
-    <div className="main-area"><AppBar position="static" color="transparent" elevation={0} className="topbar"><div className="breadcrumb">Your space<ChevronRight size={14} /><strong>{current.label}</strong></div><div className="topbar-right"><span className="cloud-status"><span className={`status-dot ${ready ? '' : 'connecting'}`} />{ready ? 'Personal space connected' : 'Connecting personal space'}</span><Button className="theme-toggle" variant="outlined" onClick={toggleTheme} aria-label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} startIcon={mode === 'dark' ? <Sun size={17} /> : <Moon size={17} />}>{mode === 'dark' ? 'Light' : 'Dark'}</Button><span className="avatar">P</span></div></AppBar>
+    <div className="main-area"><AppBar position="static" color="transparent" elevation={0} className="topbar"><div className="breadcrumb">Your space<ChevronRight size={14} /><strong>{current.label}</strong></div><div className="topbar-right"><span className="cloud-status"><span className={`status-dot ${ready ? '' : 'connecting'}`} />{ready ? 'Personal space connected' : 'Connecting personal space'}</span><ToggleButtonGroup className="unit-toggle" exclusive size="small" value={units} aria-label="Weight and measurement units" onChange={(_event, value: string | null) => { if (value === 'metric' || value === 'imperial') void changeUnits(value); }}><ToggleButton value="metric" disabled={!ready || unitsBusy} aria-label="Use kilograms and centimetres">kg/cm</ToggleButton><ToggleButton value="imperial" disabled={!ready || unitsBusy} aria-label="Use pounds and inches">lb/in</ToggleButton></ToggleButtonGroup><Button className="theme-toggle" variant="outlined" onClick={toggleTheme} aria-label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} startIcon={mode === 'dark' ? <Sun size={17} /> : <Moon size={17} />}>{mode === 'dark' ? 'Light' : 'Dark'}</Button><span className="avatar">P</span></div></AppBar>
       {offline && <div className="offline-notice"><WifiOff size={18} />You’re offline. Previously visited pages may be available after installation; searching new exercises and saving require a connection.</div>}
       <main className="main-content">{children}</main>
       <footer className="content-footer"><span>A little stronger, every day.</span><a href="https://wger.de/en/software/api" target="_blank" rel="noreferrer">Exercise data by wger<ArrowUpRight size={13} /></a></footer>

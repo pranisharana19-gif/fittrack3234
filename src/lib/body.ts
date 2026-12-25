@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { dayKey } from '@/lib/progress';
+import { fromDisplayLength, fromDisplayWeight, lengthUnit, toDisplayLength, toDisplayWeight, weightUnit, type UnitSystem } from '@/lib/units';
 
 export const METRICS = [
   { key: 'weight', label: 'Weight', unit: 'kg', min: 20, max: 400 },
@@ -13,10 +14,27 @@ export type Measurement = MeasurementValues & { id: string; date: string };
 export type MeasurementForm = Record<MetricKey, string> & { date: string };
 export const EMPTY_FORM: MeasurementForm = { date: '', weight: '', waist: '', chest: '', hips: '' };
 
+export function measurementUnit(key: MetricKey, units: UnitSystem) { return key === 'weight' ? weightUnit(units) : lengthUnit(units); }
+/** Convert a stored kg/cm value to the units shown on screen. */
+export function displayMeasurement(value: number, key: MetricKey, units: UnitSystem) {
+  return key === 'weight' ? toDisplayWeight(value, units) : toDisplayLength(value, units);
+}
+export function formatMeasurement(value: number, key: MetricKey, units: UnitSystem = 'metric') {
+  return `${Math.round(displayMeasurement(value, key, units) * 10) / 10} ${measurementUnit(key, units)}`;
+}
+/** Preserve an unfinished form entry when the visitor changes units. */
+export function convertMeasurementText(text: string, key: MetricKey, from: UnitSystem, to: UnitSystem) {
+  const clean = text.trim().replace(',', '.');
+  if (!clean || !/^\d+(\.\d)?$/.test(clean)) return text;
+  const value = Number(clean);
+  const canonical = key === 'weight' ? fromDisplayWeight(value, from) : fromDisplayLength(value, from);
+  return String(Math.round(displayMeasurement(canonical, key, to) * 10) / 10);
+}
+
 // ---- Rules (plain functions, covered by src/test/features.test.ts) ----
 
 /** Checks what was typed. Returns the numbers to save, or the message to show. */
-export function readMeasurement(form: MeasurementForm, today: Date): { ok: true; date: string; values: MeasurementValues } | { ok: false; error: string } {
+export function readMeasurement(form: MeasurementForm, today: Date, units: UnitSystem = 'metric'): { ok: true; date: string; values: MeasurementValues } | { ok: false; error: string } {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) return { ok: false, error: 'Choose the date of the measurement.' };
   if (form.date > dayKey(today)) return { ok: false, error: 'The date cannot be in the future.' };
   const values: MeasurementValues = { weight: null, waist: null, chest: null, hips: null };
@@ -25,8 +43,10 @@ export function readMeasurement(form: MeasurementForm, today: Date): { ok: true;
     if (!text) continue;
     if (!/^\d+(\.\d)?$/.test(text)) return { ok: false, error: `${metric.label} must be a number with at most one decimal place.` };
     const value = Number(text);
-    if (value < metric.min || value > metric.max) return { ok: false, error: `${metric.label} must be between ${metric.min} and ${metric.max} ${metric.unit}.` };
-    values[metric.key] = value;
+    const min = Math.round(displayMeasurement(metric.min, metric.key, units) * 10) / 10;
+    const max = Math.round(displayMeasurement(metric.max, metric.key, units) * 10) / 10;
+    if (value < min || value > max) return { ok: false, error: `${metric.label} must be between ${min} and ${max} ${measurementUnit(metric.key, units)}.` };
+    values[metric.key] = metric.key === 'weight' ? Math.round(fromDisplayWeight(value, units) * 100) / 100 : fromDisplayLength(value, units);
   }
   if (METRICS.every(m => values[m.key] === null)) return { ok: false, error: 'Enter at least one measurement.' };
   return { ok: true, date: form.date, values };
@@ -47,12 +67,18 @@ export function metricChange(entries: Measurement[], key: MetricKey) {
 
 /** The most recent entries (up to one year of daily entries), newest first. */
 export async function fetchMeasurements(): Promise<Measurement[]> {
-  const { data, error } = await supabase.from('body_measurements').select('id, measured_on, weight_kg, waist_cm, chest_cm, hips_cm').order('measured_on', { ascending: false }).limit(366);
+  const { data, error } = await supabase.from('body_measurements').select('id, measured_on, weight_kg, waist_cm, chest_cm, hips_cm, weight_kg_precise, waist_cm_precise, chest_cm_precise, hips_cm_precise').order('measured_on', { ascending: false }).limit(366);
   if (error) throw error;
-  return data.map(r => ({ id: r.id, date: r.measured_on, weight: r.weight_kg, waist: r.waist_cm, chest: r.chest_cm, hips: r.hips_cm }));
+  return data.map(r => ({ id: r.id, date: r.measured_on, weight: r.weight_kg_precise ?? r.weight_kg, waist: r.waist_cm_precise ?? r.waist_cm, chest: r.chest_cm_precise ?? r.chest_cm, hips: r.hips_cm_precise ?? r.hips_cm }));
 }
 export async function saveMeasurement(date: string, values: MeasurementValues) {
-  const { error } = await supabase.from('body_measurements').upsert({ measured_on: date, weight_kg: values.weight, waist_cm: values.waist, chest_cm: values.chest, hips_cm: values.hips }, { onConflict: 'user_id,measured_on' });
+  // Keep the original one-decimal columns in sync for an older open app, while new reads use the precise columns.
+  const round1 = (value: number | null) => value === null ? null : Math.round(value * 10) / 10;
+  const { error } = await supabase.from('body_measurements').upsert({
+    measured_on: date,
+    weight_kg: round1(values.weight), waist_cm: round1(values.waist), chest_cm: round1(values.chest), hips_cm: round1(values.hips),
+    weight_kg_precise: values.weight, waist_cm_precise: values.waist, chest_cm_precise: values.chest, hips_cm_precise: values.hips,
+  }, { onConflict: 'user_id,measured_on' });
   if (error) throw error;
 }
 export async function deleteMeasurement(id: string) {
