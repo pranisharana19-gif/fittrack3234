@@ -1,4 +1,5 @@
 # FitTrack
+- [x] Verify nine main screens at 390 px with no horizontal scrolling; enlarge buttons, links and filters to 44 px tap targets. Check touch navigation, exercise addition, routine inputs and More menu; preserve the centred compact computer frame. All 87 tests pass.
 - [x] Check twelve screens in both themes, unify controls and popup colours, and preserve the unchanged frame surround. Menus, confirmation dialogs and phone layout passed; workout-screen checks used an isolated sample routine. All 87 tests pass.
 - [x] Build Material UI exercise library, details, favourites, and workout editor with real wger data.
 - [x] Add private saved routines and favourites.

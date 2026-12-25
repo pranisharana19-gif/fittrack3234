@@ -184,6 +184,31 @@
 .mobile-nav.MuiBottomNavigation-root { left: 50%; right: auto; transform: translateX(-50%); width: min(100%, 480px); height: calc(67px + env(safe-area-inset-bottom)); }
 .main-area { padding-bottom: calc(67px + env(safe-area-inset-bottom)); }
 
+/* Phone-first touch targets, including menus rendered outside the app frame. */
+.MuiMenuItem-root { min-height: 44px; }
+@container fittrack (max-width: 560px) {
+  .MuiButton-root, .MuiIconButton-root, .MuiToggleButton-root, .MuiTab-root,
+  .MuiChip-clickable { min-height: 44px; min-width: 44px; }
+  .MuiButton-root { font-size: 12px; }
+  .topbar.MuiAppBar-root { height: auto; min-height: 96px; padding: 12px 20px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .breadcrumb strong { max-width: none; }
+  .topbar-right { justify-content: space-between; }
+  .unit-toggle .MuiToggleButton-root { font-size: 11px; }
+  .account-button.MuiButton-root { min-width: 44px; }
+  .page-intro { flex-direction: column; }
+  .page-intro > .MuiButton-root { margin-top: 0; font-size: 12px; }
+  .search-controls .MuiOutlinedInput-root { min-height: 44px; }
+  .filter-chip.MuiChip-root, .choice-chip.MuiChip-root { font-size: 12px; }
+  .favourite-button.MuiIconButton-root { width: 44px; height: 44px; }
+  .favourite-button svg { width: 18px; }
+  .muscle-badge.MuiChip-root { max-width: calc(100% - 62px); }
+  .exercise-card-content .MuiButton-root { font-size: 11px; }
+  .exercise-title, .workout-row-name > a { min-height: 44px; display: flex; align-items: center; overflow-wrap: anywhere; }
+  .workout-row { grid-template-columns: 20px minmax(0,1fr) 44px; }
+  .content-footer { align-items: center; flex-wrap: wrap; gap: 8px; }
+  .content-footer a { min-height: 44px; font-size: 11px; }
+}
+
 /* On computers, leave space around the phone-sized app instead of filling the screen. */
 @media (min-width: 600px) {
   html body, .appearance-root { background: var(--frame-surround, #171822); }
