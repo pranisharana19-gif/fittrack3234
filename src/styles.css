@@ -55,6 +55,10 @@
   --success: #16745b; --rose: #b32d75;
 }
 .theme-toggle.MuiButton-root { min-width: 82px; padding: 7px 10px; font-size: 11px; border-color: var(--border); color: var(--foreground); flex-shrink: 0; }
+.theme-toggle.MuiButton-root:hover { background: var(--primary-soft); border-color: var(--primary); }
+.theme-toggle.MuiButton-root.Mui-disabled { color: var(--subtle); border-color: var(--border); }
+.MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline { border-color: var(--rose) !important; }
+.image-credit { background: var(--hero-overlay); color: var(--hero-foreground); padding: 4px 6px; border-radius: 4px; }
 .unit-toggle.MuiToggleButtonGroup-root { flex-shrink: 0; }
 .unit-toggle .MuiToggleButton-root { border-color: var(--border); color: var(--muted-foreground); padding: 6px 8px; font-size: 10px; line-height: 1.2; }
 .unit-toggle .MuiToggleButton-root.Mui-selected { color: var(--primary); background: var(--primary-soft); }

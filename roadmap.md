@@ -1,4 +1,5 @@
 # FitTrack
+- [x] Check twelve screens in both themes, unify controls and popup colours, and preserve the unchanged frame surround. Menus, confirmation dialogs and phone layout passed; workout-screen checks used an isolated sample routine. All 87 tests pass.
 - [x] Build Material UI exercise library, details, favourites, and workout editor with real wger data.
 - [x] Add private saved routines and favourites.
 - [x] Configure installation, offline fallback, and explain assignment differences and setup.
