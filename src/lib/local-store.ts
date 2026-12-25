@@ -63,3 +63,23 @@ export function changeOffline(change: PendingChange) {
   writeLocalList(HISTORY_KEY, applyPending(readLocalList<Session>(HISTORY_KEY), [change]));
   window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
 }
+
+// ---- Whose copies these are ----
+// The localStorage copies belong to one person. When someone else logs in or the person logs out,
+// the copies are cleared so one person's favourites and history are never shown to another.
+export const OWNER_KEY = 'fittrack.owner';
+/** Records who the copies belong to. Returns true when they belonged to someone else and were cleared. */
+export function claimLocalData(ownerId: string) {
+  if (typeof window === 'undefined') return false;
+  try {
+    const previous = window.localStorage.getItem(OWNER_KEY);
+    // Copies saved before accounts existed have no owner recorded: they belong to whoever is here now.
+    const changed = previous === null ? !ownerId : previous !== ownerId;
+    if (changed) {
+      for (const key of [FAVOURITES_KEY, HISTORY_KEY, PENDING_KEY]) window.localStorage.removeItem(key);
+      window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+    }
+    window.localStorage.setItem(OWNER_KEY, ownerId);
+    return changed;
+  } catch { return false; }
+}

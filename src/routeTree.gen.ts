@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BodyRouteImport } from './routes/body'
 import { Route as BriefCheckRouteImport } from './routes/brief-check'
 import { Route as CoachRouteImport } from './routes/coach'
@@ -17,12 +18,18 @@ import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as MyWorkoutRouteImport } from './routes/my-workout'
 import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ExerciseIdRouteImport } from './routes/exercise.$id'
 import { Route as SessionIdRouteImport } from './routes/session.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BodyRoute = BodyRouteImport.update({
@@ -60,6 +67,11 @@ const ProgressRoute = ProgressRouteImport.update({
   path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExerciseIdRoute = ExerciseIdRouteImport.update({
   id: '/exercise/$id',
   path: '/exercise/$id',
@@ -73,6 +85,7 @@ const SessionIdRoute = SessionIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/body': typeof BodyRoute
   '/brief-check': typeof BriefCheckRoute
   '/coach': typeof CoachRoute
@@ -80,11 +93,13 @@ export interface FileRoutesByFullPath {
   '/my-workout': typeof MyWorkoutRoute
   '/planner': typeof PlannerRoute
   '/progress': typeof ProgressRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/session/$id': typeof SessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/body': typeof BodyRoute
   '/brief-check': typeof BriefCheckRoute
   '/coach': typeof CoachRoute
@@ -92,12 +107,14 @@ export interface FileRoutesByTo {
   '/my-workout': typeof MyWorkoutRoute
   '/planner': typeof PlannerRoute
   '/progress': typeof ProgressRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/session/$id': typeof SessionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/body': typeof BodyRoute
   '/brief-check': typeof BriefCheckRoute
   '/coach': typeof CoachRoute
@@ -105,6 +122,7 @@ export interface FileRoutesById {
   '/my-workout': typeof MyWorkoutRoute
   '/planner': typeof PlannerRoute
   '/progress': typeof ProgressRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/session/$id': typeof SessionIdRoute
 }
@@ -112,6 +130,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/body'
     | '/brief-check'
     | '/coach'
@@ -119,11 +138,13 @@ export interface FileRouteTypes {
     | '/my-workout'
     | '/planner'
     | '/progress'
+    | '/reset-password'
     | '/exercise/$id'
     | '/session/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/body'
     | '/brief-check'
     | '/coach'
@@ -131,11 +152,13 @@ export interface FileRouteTypes {
     | '/my-workout'
     | '/planner'
     | '/progress'
+    | '/reset-password'
     | '/exercise/$id'
     | '/session/$id'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/body'
     | '/brief-check'
     | '/coach'
@@ -143,12 +166,14 @@ export interface FileRouteTypes {
     | '/my-workout'
     | '/planner'
     | '/progress'
+    | '/reset-password'
     | '/exercise/$id'
     | '/session/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   BodyRoute: typeof BodyRoute
   BriefCheckRoute: typeof BriefCheckRoute
   CoachRoute: typeof CoachRoute
@@ -156,6 +181,7 @@ export interface RootRouteChildren {
   MyWorkoutRoute: typeof MyWorkoutRoute
   PlannerRoute: typeof PlannerRoute
   ProgressRoute: typeof ProgressRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ExerciseIdRoute: typeof ExerciseIdRoute
   SessionIdRoute: typeof SessionIdRoute
 }
@@ -167,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/body': {
@@ -218,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/exercise/$id': {
       id: '/exercise/$id'
       path: '/exercise/$id'
@@ -237,6 +277,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   BodyRoute: BodyRoute,
   BriefCheckRoute: BriefCheckRoute,
   CoachRoute: CoachRoute,
@@ -244,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyWorkoutRoute: MyWorkoutRoute,
   PlannerRoute: PlannerRoute,
   ProgressRoute: ProgressRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ExerciseIdRoute: ExerciseIdRoute,
   SessionIdRoute: SessionIdRoute,
 }

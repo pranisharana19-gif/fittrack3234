@@ -36,3 +36,5 @@ Published-site installation and offline use remain unverified until publication 
 - [x] Let workout note edits and removals work offline from the localStorage history copy and sync on reconnect; verified with sample records for a dropped connection and a reopened app.
 
 - [x] Finish new workouts offline, keep them through reloads, and sync without duplicates; verified original completion time, lost-response retries, later edits/removals and phone history with isolated sample records. Published offline installation remains unverified.
+
+- [ ] Optional accounts: sign up (email, password, display name), log in, log out, password reset, Google and Lovable sign-in; guests keep their workouts when they sign up.

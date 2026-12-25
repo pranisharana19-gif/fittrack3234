@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppearanceProvider } from '@/components/fittrack/AppearanceProvider';
 import { WorkoutProvider } from '@/components/fittrack/WorkoutProvider';
 import { OfflineSync } from '@/components/fittrack/OfflineSync';
+import { AccountSync } from '@/components/fittrack/AccountSync';
 import { Layout } from '@/components/fittrack/Layout';
 
 function NotFoundComponent() {
@@ -103,6 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Google+Sans:wght@500&display=swap" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" },
     ],
   }),
@@ -131,7 +133,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <WorkoutProvider><OfflineSync /><AppearanceProvider><Layout><Outlet /></Layout></AppearanceProvider></WorkoutProvider>
+      <WorkoutProvider><AccountSync /><OfflineSync /><AppearanceProvider><Layout><Outlet /></Layout></AppearanceProvider></WorkoutProvider>
     </QueryClientProvider>
   );
 }

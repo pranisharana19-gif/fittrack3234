@@ -64,6 +64,13 @@
       "when": 1798223606637,
       "tag": "0008_optimize_workout_notes_owner_check",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798226390005,
+      "tag": "0009_create_profiles_display_name",
+      "breakpoints": true
     }
   ]
 }
