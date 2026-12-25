@@ -4,4 +4,6 @@
 - [x] Configure installation, offline fallback, and explain assignment differences and setup.
 - [x] Verify screens, saving, validation, and mobile layout.
 
+- [x] Add the Brief check page with AI Gateway feedback beside the assignment review; verify validation, real conflict feedback, and phone layout.
+
 Published-site installation and offline use remain unverified until publication and device testing.
