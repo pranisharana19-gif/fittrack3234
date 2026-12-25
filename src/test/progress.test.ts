@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { completedExercises, currentStreak, dailyBest, formatClock, newRecords, readWeight, recordHistory, restRemaining, topWeight, weekChanges, type Best } from '@/lib/progress';
+import { completedExercises, currentStreak, dailyBest, formatClock, liftSummary, newRecords, readWeight, recordHistory, restRemaining, topWeight, weekChanges, type Best } from '@/lib/progress';
 import { weekSummary } from '@/lib/progress';
 import { formatWeight } from '@/lib/units';
 import type { Exercise } from '@/lib/exercises';
 const exercise: Exercise = { id: 1, name: 'Test press', group: 'Chest', muscles: [], equipment: [], image: '', description: '', license: '', licenseUrl: '', author: '' };
 const day = (d: number, h = 12) => new Date(2026, 11, d, h);
 describe('FitTrack progress rules', () => {
+ it('compares daily heaviest weights chronologically, including decreases rather than only records', () => {
+  expect(liftSummary([{ date: '2026-12-22', kg: 35 }, { date: '2026-12-01', kg: 40 }, { date: '2026-12-01', kg: 42.5 }, { date: '2026-12-15', kg: 50 }])).toEqual({ firstKg: 42.5, latestKg: 35, changeKg: -7.5, days: 3 });
+ });
+ it('handles no weights and a single logged day without inventing progress', () => {
+  expect(liftSummary([])).toBeNull();
+  expect(liftSummary([{ date: '2026-12-01', kg: 20 }])).toEqual({ firstKg: 20, latestKg: 20, changeKg: 0, days: 1 });
+ });
+ it('shows increases and unchanged weights in the chosen display units', () => {
+  const summary = liftSummary([{ date: '2026-12-01', kg: 20 }, { date: '2026-12-02', kg: 25 }]);
+  expect(summary?.changeKg).toBe(5);
+  expect(formatWeight(summary!.changeKg, 'imperial')).toBe('11.02 lb');
+  expect(liftSummary([{ date: '2026-12-01', kg: 20 }, { date: '2026-12-02', kg: 20 }])?.changeKg).toBe(0);
+ });
  it('counts days in a row ending today', () => { expect(currentStreak([day(24), day(23), day(23, 8), day(22), day(20)], day(24, 22))).toBe(3); });
  it('keeps the streak alive when today has no workout yet', () => { expect(currentStreak([day(23), day(22)], day(24))).toBe(2); });
  it('ends the streak after a missed day', () => { expect(currentStreak([day(22), day(21)], day(24))).toBe(0); expect(currentStreak([], day(24))).toBe(0); });

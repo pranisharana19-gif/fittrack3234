@@ -27,3 +27,5 @@ Published-site installation and offline use remain unverified until publication 
 - [x] Review all 29 supplemental photo matches against instructions; exclude five different or ambiguous variations and verify library/detail labels.
 
 - [x] Add and verify a short, hideable student guide for finding exercises, saving a routine, and starting a workout.
+
+- [x] Add an easy-to-find exercise progress chart with exercise selection, weight-change summary, and accessible daily values; verify computer and phone layouts with isolated sample records, empty and single-day states, units, and reloads.

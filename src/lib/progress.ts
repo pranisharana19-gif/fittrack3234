@@ -91,6 +91,13 @@ export function dailyBest(lifts: Lift[]) {
   for (const lift of lifts) days.set(lift.date, Math.max(days.get(lift.date) ?? 0, lift.kg));
   return [...days].map(([date, kg]) => ({ date, kg })).sort((a, b) => a.date.localeCompare(b.date));
 }
+/** Compare the latest day's heaviest set with the first day in the displayed history. */
+export function liftSummary(lifts: Lift[]) {
+  const days = dailyBest(lifts);
+  const first = days[0]; const latest = days.at(-1);
+  if (!first || !latest) return null;
+  return { firstKg: first.kg, latestKg: latest.kg, changeKg: Math.round((latest.kg - first.kg) * 10000) / 10000, days: days.length };
+}
 /** Adds to each week (newest first) how many more or fewer workouts it had than the week before it. */
 export function weekChanges(weeks: WeekRow[]) {
   return weeks.map((week, index) => { const before = weeks[index + 1]; return { ...week, change: before ? week.workouts - before.workouts : null }; });

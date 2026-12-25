@@ -9,10 +9,14 @@ import { useWorkout } from '@/components/fittrack/WorkoutProvider';
 import { GoalPanel } from '@/components/fittrack/GoalPanel';
 import { WeeklySummary } from '@/components/fittrack/WeeklySummary';
 import { PersonalBests } from '@/components/fittrack/PersonalBests';
+import { ExerciseProgress } from '@/components/fittrack/ExerciseProgress';
+import { z } from 'zod';
 import { currentStreak, deleteSession, fetchActivity, fetchSessions, PAGE_SIZE, topWeight, weekSummary } from '@/lib/progress';
 import { formatWeight } from '@/lib/units';
-export const Route = createFileRoute('/progress')({ head: () => pageHead('Your Progress — FitTrack', 'See your workout history, weekly summaries, personal bests for every exercise, and your current streak.'), component: Progress });
+export const Route = createFileRoute('/progress')({ validateSearch: z.object({ exercise: z.string().optional() }), head: () => pageHead('Your Progress — FitTrack', 'See exercise weight charts, workout history, weekly summaries, personal bests, and your current streak.'), component: Progress });
 function Progress() {
+  const { exercise } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { ready, notice, units } = useWorkout();
   const queryClient = useQueryClient();
   const [deleteId, setDeleteId] = useState('');
@@ -35,6 +39,7 @@ function Progress() {
     {failed ? <Alert severity="error" action={<Button color="inherit" onClick={() => { void activity.refetch(); void history.refetch(); }}>Try again</Button>}>Your workout log could not be loaded. Check your connection and try again.</Alert> : loading ? <div className="loading-state"><CircularProgress /><p>Loading your workout log…</p></div> : <>
       <div className="stats-grid"><div className="stat-card"><span className="stat-icon"><CalendarCheck size={21} /></span><div><strong>{week.workouts}<span>Workouts this week</span></strong><p>{week.sets} sets since Monday</p></div></div><div className="stat-card"><span className="stat-icon rose"><Flame size={21} /></span><div><strong>{streak}<span>Day streak</span></strong><p>Days in a row with a workout</p></div></div><div className="stat-card"><span className="stat-icon"><Trophy size={21} /></span><div><strong>{total}<span>Workouts logged</span></strong><p>Since you started</p></div></div></div>
       <GoalPanel workoutsThisWeek={week.workouts} totalWorkouts={total} />
+      <ExerciseProgress selected={exercise ?? ''} onSelect={name => { void navigate({ search: prev => ({ ...prev, exercise: name }) }); }} />
       <WeeklySummary />
       <PersonalBests />
       <section><div className="section-heading"><div><h2>Workout history<span className="section-count">{total}</span></h2><p>Newest first.</p></div></div>
